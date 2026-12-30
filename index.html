@@ -367,7 +367,7 @@ function drawRoom() {
   if (!vw || !vh) return;
   const xs = geo.flatMap(g => g.bay.concat(g.board).map(p => p[0] * W)), ys = geo.flatMap(g => g.bay.concat(g.board).map(p => p[1] * H));
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const top = vh * (narrow.matches ? 0.05 : 0.11), bottom = narrow.matches ? 92 : 56;
+  const top = vh * (narrow.matches ? 0.05 : 0.11), bottom = (narrow.matches ? 92 : 60) + vh * 0.04;
   let sx = Math.min((vw - 8) / (x1 - x0), (vh - top - bottom) / (y1 - y0)), sy = sx;
   if (narrow.matches) { sx = (vw - 10) / (x1 - x0); sy = Math.min((vh - top - bottom) / (y1 - y0), sx * 1.45); sx = Math.min(sx, sy * 1.25); }
   const ox = vw / 2 - (x0 + x1) / 2 * sx, oy = top + (vh - top - bottom) / 2 - (y0 + y1) / 2 * sy;
@@ -418,7 +418,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
   const step = () => {
     x += (tx - x) * 0.09; y += (ty - y) * 0.09;
-    cam.style.transform = 'perspective(1400px) scale(1.07) translate(' + (-x * 2.2) + '%,' + (-y * 1.2) + '%) rotateY(' + (x * 5) + 'deg) rotateX(' + (-y * 2.5) + 'deg)';
+    cam.style.transform = 'perspective(1400px) scale(1.035) translate(' + (-x * 1.2) + '%,' + (-y * 0.5) + '%) rotateY(' + (x * 3.5) + 'deg) rotateX(' + (-y * 1.2) + 'deg)';
     raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0;
   };
   const aim = (cx, cy) => { tx = Math.max(-1, Math.min(1, cx / innerWidth * 2 - 1)); ty = Math.max(-1, Math.min(1, cy / innerHeight * 2 - 1)); if (!raf) raf = requestAnimationFrame(step); };
