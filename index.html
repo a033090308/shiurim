@@ -893,7 +893,7 @@ const pause = ms => new Promise(ok => setTimeout(ok, ms));
 async function fetchLib() {
   for (let i = 0; ; i++) {
     try {
-      const r = await fetch(API + '?api=lib', { credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
+      const r = await fetch(API + '?api=lib', { credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined });
       if (!r.ok) throw new Error(r.status);
       const l = await r.json();
       if (!l.rootId) throw new Error('empty');
@@ -902,16 +902,24 @@ async function fetchLib() {
   }
 }
 function load() {
-  let saved = null, at = 0;
-  try { saved = JSON.parse(localStorage.getItem('machon-lib')); at = Number(localStorage.getItem('machon-at')); } catch (e) {}
-  if (saved && saved.rootId) { cur = saved.rootId; update(saved); if (Date.now() - at < 300000) return; }
-  else { saved = null; $('list').textContent = ''; say('טוען את השיעורים...'); }
-  fetchLib().then(l => {
-    const same = saved && JSON.stringify(l) === JSON.stringify(saved);
-    keep(l);
-    if (!saved) { cur = l.rootId; update(l); }
+  let shown = null, at = 0, first = Promise.resolve();
+  try { shown = JSON.parse(localStorage.getItem('machon-lib')); at = Number(localStorage.getItem('machon-at')); } catch (e) {}
+  if (shown && shown.rootId) { cur = shown.rootId; update(shown); if (Date.now() - at < 300000) return; }
+  else {
+    shown = null; $('list').textContent = ''; say('טוען את השיעורים...');
+    // a ready copy that sits next to the page: no waiting for the server
+    first = fetch('lib.json').then(r => r.ok ? r.json() : null).then(l => {
+      if (!l || !l.rootId) return;
+      shown = l; cur = l.rootId; say(); update(l);
+      return pause(Math.random() * 15000);   // many visitors at once do not all ask the server together
+    }).catch(() => {});
+  }
+  first.then(fetchLib).then(l => {
+    const had = shown, same = had && JSON.stringify(l) === JSON.stringify(had);
+    shown = l; keep(l);
+    if (!had) { cur = l.rootId; update(l); }
     else if (!same && !token && !$('list').querySelector('.player, iframe')) update(l);   // never cut a playing lesson
-  }).catch(() => { if (saved) return; say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב.'), btn('ניסיון נוסף', load)); });
+  }).catch(() => { if (shown) return; say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב.'), btn('ניסיון נוסף', load)); });
 }
 load();
 // the panel over the room: a section, search results, books or admin
