@@ -69,7 +69,7 @@ footer a{color:var(--gold)}
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="מכון השיעורים">
 </head>
 <body>
-<header><div class="sign"><h1>מכון השיעורים</h1><div class="rav">של הגאון ר' מיכל לוצקין שליט"א</div><div class="tag">שיעורים בגמרא, בתורה ובמועדים, שיחות חיזוק וניגונים, להאזנה בכל עת</div><div class="count" id="total"></div></div></header>
+<header><div class="sign"><h1>מכון השיעורים</h1><div class="rav">של הגאון ר' מיכל לוצקין שליט"א</div><div class="tag">שיעורים בגמרא, בתורה ובמועדים ושיחות חיזוק, להאזנה בכל עת</div><div class="count" id="total"></div></div></header>
 <main>
  <input type="search" id="q" placeholder="חיפוש לפי שם השיעור או המדור" aria-label="חיפוש שיעור">
  <div class="bar" id="crumbs"></div>
@@ -109,7 +109,9 @@ function folderSelect(selected) {
     .forEach(f => s.add(new Option(f.path.join(' / ') || 'ראשי', f.id, false, f.id === selected)));
   return s;
 }
-function update(l) { lib = l; if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
+const HIDDEN = ['ניגונים'];
+const visible = l => ({ ...l, folders: l.folders.filter(f => !f.path.some(p => HIDDEN.includes(p.trim()))), lessons: l.lessons.filter(x => !x.path.some(p => HIDDEN.includes(p.trim()))) });
+function update(l) { lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
 
 function render() {
   const q = $('q').value.trim(), path = folderPath(cur), list = $('list'), crumbs = $('crumbs');
@@ -195,7 +197,7 @@ function adminPanel() {
       const fresh = sub.value.replace(/[\/\\]/g, ' ').trim();
       if (fresh) {
         const want = folderPath(target).concat(fresh).join('/'), find = () => lib.folders.find(f => f.path.join('/') === want);
-        if (!find()) { say('יוצר מדור...'); lib = await call('adminCreateFolder', token, target, fresh); }
+        if (!find()) { say('יוצר מדור...'); lib = visible(await call('adminCreateFolder', token, target, fresh)); }
         target = find().id;
       }
       const ext = (a.name.match(/\.[^.]+$/) || ['.mp3'])[0];
