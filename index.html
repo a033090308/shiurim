@@ -268,6 +268,40 @@ html,body{height:100%;overflow:hidden}
 .shelfRow.deco{pointer-events:none;gap:1px}
 .shelfRow.deco i{flex:none;border-radius:2px 2px 0 0;background:linear-gradient(transparent 10%,#caa45e 10% 12%,transparent 12% 84%,#caa45e 84% 86%,transparent 86%),linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.14) 35%,rgba(0,0,0,.5)),var(--c)}
 .room .tools #donateBtn{background:linear-gradient(#f3d691,#c99a4a);color:#33200f;border:2px solid #fff0c4;text-shadow:none;box-shadow:0 0 14px rgba(255,205,110,.65)}
+
+/* ===== columns, one per folder ===== */
+#scene{background:linear-gradient(rgba(60,35,15,.45),rgba(60,35,15,0) 16%) ,linear-gradient(#efe9df 0,#e4dacb 80%,#8a6a48 80% 81%,#d8d2c8 81%,#f1eee8)}
+#cam{display:flex}
+#walk{flex:1;min-width:0;display:flex;direction:rtl;align-items:flex-start;gap:6px;padding:4px 10px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+#walk::-webkit-scrollbar{display:none}
+@media(pointer:coarse){#walk{scroll-snap-type:x proximity}.col{scroll-snap-align:center}}
+.col{position:relative;flex:none;filter:drop-shadow(0 8px 10px rgba(50,25,8,.45))}
+.col:first-child{margin-inline-start:auto}.col:last-child{margin-inline-end:auto}
+.col>img{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+.room .col .colName{position:absolute;left:9%;right:9%;width:auto;top:3.5%;margin:0;min-height:0;padding:2px 3px;display:flex;flex-direction:column;align-items:center;line-height:1.1;font-family:inherit;cursor:pointer;
+  border:1px solid #fff0c4;border-radius:4px;background:linear-gradient(#f3d691,#c99a4a);color:#33200f;box-shadow:0 3px 8px rgba(0,0,0,.6);z-index:1}
+.colName b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.colName small{font-size:.72em}
+.col{perspective:900px}
+.room .col .colDoor{position:absolute;left:8.5%;right:8.5%;width:auto;top:14.2%;height:75%;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;border:7px solid #5a3619;border-radius:4px;cursor:pointer;
+  background:linear-gradient(115deg,rgba(255,255,255,.2) 0 14%,transparent 30% 55%,rgba(255,255,255,.12) 62%,transparent 74%),rgba(60,35,15,.14);box-shadow:inset 0 0 0 2px #d9ac62,0 0 0 1px #2a180a,0 3px 10px rgba(0,0,0,.5);transform-origin:right center;transition:transform .7s ease-in-out,opacity .7s}
+.colDoor i{flex:1;width:100%;box-sizing:border-box;border:2px solid rgba(217,172,98,.75);border-radius:40% 40% 2px 2px/12% 12% 2px 2px}
+.colDoor i+i{flex:.55;border-radius:2px}
+.colDoor::after{content:"";position:absolute;left:3px;top:52%;width:8px;height:30px;border-radius:5px;background:linear-gradient(90deg,#8a6434,#ffe2a4,#8a6434);box-shadow:0 2px 4px #000}
+.colDoor span{position:absolute;left:50%;top:72%;transform:translateX(-50%);padding:2px 10px;border-radius:10px;background:rgba(45,18,6,.8);color:#ffe2a4;font:700 13px inherit;font-family:inherit;opacity:.0;transition:opacity .2s}
+.colDoor:hover span,.colDoor:focus-visible span{opacity:1}@media(pointer:coarse){.colDoor span{opacity:1}}
+.room .col .colDoor.open{transform:rotateY(108deg);opacity:.55;pointer-events:none;cursor:default}
+.colShelf{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;direction:rtl}
+.room .colShelf .book{flex:none;margin:0;min-width:0;min-height:0;padding:0 7px;border:0;border-radius:3px;cursor:pointer;display:block;overflow:hidden;font-family:inherit;font-weight:700;line-height:1;color:#ffe6a6;text-shadow:0 1px 2px #000;
+  background:linear-gradient(90deg,transparent 3%,#e0b868 3% 4.2%,transparent 4.2% 95.8%,#e0b868 95.8% 97%,transparent 97%),linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0) 45%,rgba(0,0,0,.5)),var(--c);box-shadow:0 1px 3px rgba(0,0,0,.7)}
+.colShelf .book span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;writing-mode:horizontal-tb}
+.room .colShelf .book.more{color:#33200f;text-shadow:none;background:linear-gradient(#f3d691,#c99a4a)}
+.room .colShelf .book:hover,.room .colShelf .book:focus-visible{filter:brightness(1.35);outline:1px solid #ffe6a6}
+.colShelf.deco{flex-direction:row;justify-content:center;align-items:flex-end;pointer-events:none}
+.colShelf.deco i{flex:none;border-radius:2px 2px 0 0;background:linear-gradient(transparent 10%,#caa45e 10% 12%,transparent 12% 84%,#caa45e 84% 86%,transparent 86%),linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.14) 35%,rgba(0,0,0,.5)),var(--c)}
+.room .walkBtn{position:absolute;top:42%;z-index:3;width:42px;height:52px;margin:0;padding:0 0 6px;border-radius:8px;border:2px solid #fff0c4;background:linear-gradient(#f3d691,#c99a4a);color:#33200f;font:700 34px/1 serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.room .walkBtn[hidden]{display:none}
+#walkR{right:4px}#walkL{left:4px}
+@media(max-width:759px){.room .walkBtn{width:30px;height:44px;font-size:26px}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -284,7 +318,7 @@ html,body{height:100%;overflow:hidden}
   </div>
  </div>
  <div class="stage">
-  <div id="hall"></div><div id="roomBar" hidden><button type="button" id="toHall">→ חזרה לשערים</button><b id="roomName"></b></div><div id="scene"><div id="cam"><img id="sceneImg" alt=""><div id="shelves"></div></div></div>
+  <div id="hall"></div><div id="roomBar" hidden><button type="button" id="toHall">→ חזרה לשערים</button><b id="roomName"></b></div><div id="scene"><div id="cam"><div id="walk"></div></div><button type="button" id="walkR" class="walkBtn" aria-label="ימינה">›</button><button type="button" id="walkL" class="walkBtn" aria-label="שמאלה">‹</button></div>
    <div class="onfloor">
     <button id="adminBtn" class="alt">כניסה לניהול</button>
     <div class="credit">
@@ -338,8 +372,7 @@ const visible = l => ({ ...l, folders: l.folders.filter(f => !f.path.some(p => H
 function update(l) { lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
 
 const narrow = matchMedia('(max-width:759px)');
-const GEO = {"wide":[{"bay":[[0.60983,0.2509],[0.7909,0.2509],[0.7909,0.36652],[0.60983,0.36652]],"board":[[0.60983,0.37404],[0.7909,0.37404],[0.7909,0.40412],[0.60983,0.40412]]},{"bay":[[0.40947,0.2509],[0.59053,0.2509],[0.59053,0.36652],[0.40947,0.36652]],"board":[[0.40947,0.37404],[0.59053,0.37404],[0.59053,0.40412],[0.40947,0.40412]]},{"bay":[[0.2091,0.2509],[0.39017,0.2509],[0.39017,0.36652],[0.2091,0.36652]],"board":[[0.2091,0.37404],[0.39017,0.37404],[0.39017,0.40412],[0.2091,0.40412]]},{"bay":[[0.60983,0.41258],[0.7909,0.41258],[0.7909,0.5282],[0.60983,0.5282]],"board":[[0.60983,0.53572],[0.7909,0.53572],[0.7909,0.5658],[0.60983,0.5658]]},{"bay":[[0.40947,0.41258],[0.59053,0.41258],[0.59053,0.5282],[0.40947,0.5282]],"board":[[0.40947,0.53572],[0.59053,0.53572],[0.59053,0.5658],[0.40947,0.5658]]},{"bay":[[0.2091,0.41258],[0.39017,0.41258],[0.39017,0.5282],[0.2091,0.5282]],"board":[[0.2091,0.53572],[0.39017,0.53572],[0.39017,0.5658],[0.2091,0.5658]]},{"bay":[[0.60983,0.57426],[0.7909,0.57426],[0.7909,0.68988],[0.60983,0.68988]],"board":[[0.60983,0.6974],[0.7909,0.6974],[0.7909,0.72748],[0.60983,0.72748]]},{"bay":[[0.40947,0.57426],[0.59053,0.57426],[0.59053,0.68988],[0.40947,0.68988]],"board":[[0.40947,0.6974],[0.59053,0.6974],[0.59053,0.72748],[0.40947,0.72748]]},{"bay":[[0.2091,0.57426],[0.39017,0.57426],[0.39017,0.68988],[0.2091,0.68988]],"board":[[0.2091,0.6974],[0.39017,0.6974],[0.39017,0.72748],[0.2091,0.72748]]}],"tall":[{"bay":[[0.04826,0.21112],[0.95174,0.21112],[0.95174,0.2608],[0.04826,0.2608]],"board":[[0.04826,0.26571],[0.95174,0.26571],[0.95174,0.2792],[0.04826,0.2792]]},{"bay":[[0.04826,0.28472],[0.95174,0.28472],[0.95174,0.3344],[0.04826,0.3344]],"board":[[0.04826,0.33931],[0.95174,0.33931],[0.95174,0.3528],[0.04826,0.3528]]},{"bay":[[0.04826,0.35832],[0.95174,0.35832],[0.95174,0.408],[0.04826,0.408]],"board":[[0.04826,0.41291],[0.95174,0.41291],[0.95174,0.4264],[0.04826,0.4264]]},{"bay":[[0.04826,0.43192],[0.95174,0.43192],[0.95174,0.4816],[0.04826,0.4816]],"board":[[0.04826,0.48651],[0.95174,0.48651],[0.95174,0.5],[0.04826,0.5]]},{"bay":[[0.04826,0.50552],[0.95174,0.50552],[0.95174,0.5552],[0.04826,0.5552]],"board":[[0.04826,0.56011],[0.95174,0.56011],[0.95174,0.5736],[0.04826,0.5736]]},{"bay":[[0.04826,0.57912],[0.95174,0.57912],[0.95174,0.6288],[0.04826,0.6288]],"board":[[0.04826,0.63371],[0.95174,0.63371],[0.95174,0.6472],[0.04826,0.6472]]},{"bay":[[0.04826,0.65272],[0.95174,0.65272],[0.95174,0.7024],[0.04826,0.7024]],"board":[[0.04826,0.70731],[0.95174,0.70731],[0.95174,0.7208],[0.04826,0.7208]]},{"bay":[[0.04826,0.72632],[0.95174,0.72632],[0.95174,0.776],[0.04826,0.776]],"board":[[0.04826,0.78091],[0.95174,0.78091],[0.95174,0.7944],[0.04826,0.7944]]}]};
-const SIZE = { wide: [1800, 880], tall: [780, 1500] };
+const GEO = {"w":520,"h":1145,"slots":[{"bay":[[0.1091,0.1542],[0.8909,0.1542],[0.8909,0.2878],[0.1091,0.2878]],"board":[[0.1091,0.3003],[0.8909,0.3003],[0.8909,0.3286],[0.1091,0.3286]]},{"bay":[[0.1091,0.3428],[0.8909,0.3428],[0.8909,0.4763],[0.1091,0.4763]],"board":[[0.1091,0.4889],[0.8909,0.4889],[0.8909,0.5171],[0.1091,0.5171]]},{"bay":[[0.1091,0.5313],[0.8909,0.5313],[0.8909,0.6648],[0.1091,0.6648]],"board":[[0.1091,0.6774],[0.8909,0.6774],[0.8909,0.7057],[0.1091,0.7057]]},{"bay":[[0.1091,0.7198],[0.8909,0.7198],[0.8909,0.8533],[0.1091,0.8533]],"board":[[0.1091,0.8659],[0.8909,0.8659],[0.8909,0.8942],[0.1091,0.8942]]}]};
 const COLORS = ['#76552a', '#4e331b', '#63431f', '#3f2a17', '#866436', '#58391d'];
 const ORDER = ['ברכות','שבת','ערובין','פסחים','ראש השנה','יומא','סוכה','ביצה','תענית','מגילה','מועד קטן','חגיגה','יבמות','כתובות','נדרים','נזיר','סוטה','גיטין','קידושין','בבא קמא','בבא מציעא','בבא בתרא','סנהדרין','מכות','שבועות','עבודה זרה','הוריות','זבחים','מנחות','חולין',
   'בראשית','שמות','ויקרא','במדבר','דברים'];
@@ -354,14 +387,14 @@ function categories() {
       const subs = lib.folders.filter(x => x.path.length === 2 && x.path[0] === f.path[0]);
       const order = name === 'מועדים' ? CALENDAR : ORDER, rank = x => { const i = order.indexOf(x.path[1].trim()); return i < 0 ? 999 : i; };
       subs.sort((x, y) => rank(x) - rank(y) || x.path[1].localeCompare(y.path[1], 'he'));
-      const books = subs.map(x => ({ title: x.path[1].trim(), n: lib.lessons.filter(l => l.path[0] === x.path[0] && l.path[1] === x.path[1]).length, fn: () => { cur = x.id; render(); }, w: 1 }));
+      const books = subs.map(x => ({ title: x.path[1].trim(), n: lib.lessons.filter(l => l.path[0] === x.path[0] && l.path[1] === x.path[1]).length, fn: () => { cur = x.id; render(); }, id: x.id, path: x.path, w: 1 }));
       const total = lib.lessons.filter(l => l.path[0] === f.path[0]).length;
-      if (!books.length) books.push({ title: name, n: total, fn: open, w: 2 });
-      else if (lib.lessons.some(l => l.folderId === f.id)) books.unshift({ title: 'כללי', n: lib.lessons.filter(l => l.folderId === f.id).length, fn: open, w: 1 });
+      if (!books.length) books.push({ title: name, n: total, fn: open, id: f.id, path: f.path, w: 2 });
+      else if (lib.lessons.some(l => l.folderId === f.id)) books.unshift({ title: 'כללי', n: lib.lessons.filter(l => l.folderId === f.id).length, fn: open, id: f.id, w: 1 });
       out.push({ id: f.id, total, name, open, books, direct: !subs.length, w: books.reduce((t, k) => t + k.w, 0) });
     });
     const loose = lib.lessons.filter(l => l.folderId === lib.rootId).length;
-    if (loose) { const open = () => { rootOpen = true; syncPanel(); }; out.push({ id: 'loose', total: loose, direct: true, name: 'שיעורים נוספים', open, books: [{ title: 'שיעורים נוספים', n: loose, fn: open, w: 2 }], w: 2 }); }
+    if (loose) { const open = () => { rootOpen = true; syncPanel(); }; out.push({ id: 'loose', total: loose, direct: true, name: 'שיעורים נוספים', open, books: [{ title: 'שיעורים נוספים', n: loose, fn: open, id: lib.rootId, w: 2 }], w: 2 }); }
   }
   out.sort((a, b) => b.w - a.w || a.name.localeCompare(b.name, 'he'));
   const open = () => { location.hash = 'books'; };
@@ -373,7 +406,6 @@ function enter(cat) {
   if (cat.id === 'books') { location.hash = 'books'; return; }
   history.pushState({ room: cat.id }, '');
   room = cat.id; drawRoom();
-  if (cat.direct) cat.open();
 }
 function drawHall(cats) {
   const hall = $('hall');
@@ -396,76 +428,115 @@ function drawHall(cats) {
   });
   hall.append(row);
 }
-function place(node, x, y, w, h) { Object.assign(node.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
+const byName = (a, b) => a.localeCompare(b, 'he', { numeric: true });
+// opens the folder's list and starts the chosen lesson
+function playLesson(folder, l) {
+  folder.fn();
+  const row = [...$('list').querySelectorAll('.lesson')].find(c => c.querySelector('b').textContent === l.title);
+  if (row) { row.querySelector('.play').click(); row.scrollIntoView({ block: 'nearest' }); }
+}
+// what stands on the shelves of one folder's column: its inner folders, or its lessons
+function contents(folder) {
+  const inner = folder.path && folder.path.length === 2 ? lib.folders.filter(x => x.path.length === 3 && x.path[0] === folder.path[0] && x.path[1] === folder.path[1]) : [];
+  const lessons = lib.lessons.filter(l => l.folderId === folder.id).sort((a, b) => byName(a.title, b.title));
+  const items = inner.sort((a, b) => byName(a.path[2], b.path[2])).map(x => {
+    const p = x.path.join('/') + '/', n = lib.lessons.filter(l => (l.path.join('/') + '/').startsWith(p)).length;
+    return { title: x.path[2].trim(), n, fn: () => { cur = x.id; render(); } };
+  });
+  lessons.forEach(l => items.push({ title: l.title, fn: () => playLesson(folder, l) }));
+  return items;
+}
+function column(folder, geo, colW, colH, ci) {
+  const col = el('div', '', { className: 'col' });
+  col.style.width = colW + 'px'; col.style.height = colH + 'px';
+  col.append(el('img', '', { src: 'column.webp?v=04df7d54', alt: '', draggable: false }));
+  const plate = el('button', '', { type: 'button', className: 'colName', onclick: folder.fn });
+  plate.append(el('b', folder.title));
+  if (folder.sub) plate.append(el('small', folder.sub));
+  else if (folder.n != null) plate.append(el('small', count(folder.n)));
+  plate.style.fontSize = Math.max(11, Math.min(colW * 0.085, 19)) + 'px';
+  col.append(plate);
+  const items = folder.sub || !lib ? [] : contents(folder);
+  const bay = geo.slots[0].bay, bayH = (bay[3][1] - bay[0][1]) * colH;
+  const per = Math.max(1, Math.min(4, Math.floor(bayH / 23))), room4 = per * geo.slots.length;
+  const shown = items.length > room4 ? items.slice(0, room4 - 1).concat({ title: 'עוד ' + (items.length - room4 + 1) + ' ◂', fn: folder.fn, more: true }) : items;
+  geo.slots.forEach((g, i) => {
+    const part = shown.slice(i * per, (i + 1) * per);
+    const row = el('div', '', { className: 'colShelf' + (part.length ? '' : ' deco') });
+    Object.assign(row.style, { left: g.bay[0][0] * 100 + '%', width: (g.bay[1][0] - g.bay[0][0]) * 100 + '%', top: g.bay[0][1] * 100 + '%', height: (g.bay[3][1] - g.bay[0][1]) * 100 + '%' });
+    if (!part.length) {
+      row.setAttribute('aria-hidden', 'true');
+      const width = (g.bay[1][0] - g.bay[0][0]) * colW, bw = Math.max(6, width / 14);
+      for (let j = 0, used = 0; used + bw < width - 4; j++) {
+        const b = el('i'), set = (ci + i + (j >> 2)); used += bw + 1;
+        b.style.width = bw + 'px'; b.style.height = 72 + (set % 3) * 9 + '%';
+        b.style.setProperty('--c', COLORS[set % COLORS.length]);
+        row.append(b);
+      }
+    }
+    part.forEach((k, m) => {
+      const b = el('button', '', { type: 'button', className: 'book' + (k.more ? ' more' : ''), onclick: k.fn, title: k.title + (k.n != null ? ' · ' + count(k.n) : '') });
+      b.setAttribute('aria-label', b.title);
+      const h = Math.min(30, bayH / per - 2);
+      b.style.height = h + 'px'; b.style.width = 96 - ((ci + i + m) * 5 % 4) * 3 + '%';
+      b.style.fontSize = Math.max(10.5, Math.min(h * 0.55, colW * 0.075, 16)) + 'px';
+      b.style.setProperty('--c', COLORS[(ci * 2 + i * 3 + m) % COLORS.length]);
+      b.append(el('span', k.title));
+      row.append(b);
+    });
+    row.inert = !opened.has(folder.title + folder.id);
+    col.append(row);
+  });
+  if (!opened.has(folder.title + folder.id)) {
+    const door = el('button', '', { type: 'button', className: 'colDoor' });
+    door.setAttribute('aria-label', 'פתיחת הדלת: ' + folder.title);
+    door.append(el('i'), el('i'), el('span', 'פתח'));
+    door.onclick = () => {
+      opened.add(folder.title + folder.id);
+      col.querySelectorAll('.colShelf').forEach(r => { r.inert = false; });
+      door.classList.add('open'); door.disabled = true;
+    };
+    col.append(door);
+  }
+  return col;
+}
+let shownRoom = null;
+const opened = new Set();
 function drawRoom() {
-  const mode = narrow.matches ? 'tall' : 'wide', geo = GEO[mode], [W, H] = SIZE[mode];
-  const img = $('sceneImg'), host = $('shelves'), scene = $('scene');
-  if (img.getAttribute('src') !== 'room-' + mode + '.jpg?v=e0dc704f') img.src = 'room-' + mode + '.jpg?v=e0dc704f';
-  const vw = scene.clientWidth, vh = scene.clientHeight;
-  if (!vw || !vh) return;
-  const xs = geo.flatMap(g => g.bay.concat(g.board).map(p => p[0] * W)), ys = geo.flatMap(g => g.bay.concat(g.board).map(p => p[1] * H));
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const top = vh * (narrow.matches ? 0.05 : 0.11), bottom = (narrow.matches ? 92 : 60) + vh * 0.04;
-  let sx = Math.min((vw - 8) / (x1 - x0), (vh - top - bottom) / (y1 - y0)), sy = sx;
-  if (narrow.matches) { sx = (vw - 10) / (x1 - x0); sy = Math.min((vh - top - bottom) / (y1 - y0), sx * 1.45); sx = Math.min(sx, sy * 1.25); }
-  const ox = vw / 2 - (x0 + x1) / 2 * sx, oy = top + (vh - top - bottom) / 2 - (y0 + y1) / 2 * sy;
-  place(img, ox, oy, W * sx, H * sy);
-  const X = v => ox + v * W * sx, Y = v => oy + v * H * sy;
+  const walk = $('walk'), scene = $('scene'), geo = GEO;
   const cats = categories(), cat = cats.find(c => c.id === room);
   $('hall').hidden = !!cat;
   $('roomBar').hidden = !cat;
-  host.textContent = '';
-  if (!cat) { room = null; drawHall(cats); return; }
+  const keep = shownRoom === room ? walk.scrollLeft : 0;
+  walk.textContent = '';
+  if (!cat) { opened.clear(); room = shownRoom = null; drawHall(cats); arrows(); return; }
   $('roomName').textContent = cat.name;
-  const total = narrow.matches ? 8 : 9, k = Math.min(total, Math.max(1, Math.ceil(cat.books.length / 4)));
-  const use = k === 1 ? [narrow.matches ? 2 : 4] : (!narrow.matches && k <= 3) ? [3, 4, 5].slice(0, k) : [...Array(k).keys()];
-  let at = 0;
-  const filled = new Map(use.map((slot, i) => { const n = Math.ceil((cat.books.length - at) / (k - i)), part = cat.books.slice(at, at + n); at += n; return [slot, [{ cat, books: part }]]; }));
-  [...Array(total).keys()].forEach(i => {
-    const segments = filled.get(i);
-    if (!segments) {
-      const g = geo[i], row = el('div', '', { className: 'shelfRow deco', ariaHidden: 'true' });
-      const left = X(g.bay[0][0]), width = X(g.bay[1][0]) - left, up = Y(g.bay[0][1]), height = Y(g.bay[3][1]) - up;
-      place(row, left, up, width, height);
-      const bw = Math.max(7, width / 17);
-      for (let j = 0, used = 0; used + bw < width - 4; j++) {
-        const b = el('i'); used += bw + 1;
-        b.style.width = bw + 'px'; b.style.height = height * (0.74 + ((i + (j >> 2)) % 3) * 0.08) + 'px';
-        b.style.setProperty('--c', COLORS[(i + (j >> 2)) % COLORS.length]);
-        row.append(b);
-      }
-      host.append(row);
-      return;
-    }
-    const slots = [...Array(total).keys()];
-    const g = geo[slots[i]];
-    if (!g) return;
-    const left = X(g.bay[0][0]), width = X(g.bay[1][0]) - left, up = Y(g.bay[0][1]), height = Y(g.bay[3][1]) - up, base = Y(g.board[3][1]);
-    const row = el('div', '', { className: 'shelfRow' });
-    place(row, left, up, width, height);
-    const weight = segments.reduce((t, x) => t + x.books.reduce((a, k) => a + k.w, 0), 0);
-    const unit = (width - 6) / Math.max(weight, 5);
-    segments.forEach((seg, j) => {
-      const w = seg.books.reduce((a, k) => a + k.w, 0);
-      seg.books.forEach((k, m) => {
-        const bw = unit * k.w - 2, bh = height * (0.99 - ((i + j + m) * 7 % 3) * 0.045), flat = bw >= bh * 0.8 || k.sub;
-        const b = el('button', '', { type: 'button', className: 'book' + (flat ? ' flat' : ''), onclick: k.fn, title: k.title + (k.n != null ? ' · ' + count(k.n) : '') });
-        b.setAttribute('aria-label', b.title);
-        b.style.width = bw + 'px'; b.style.height = bh + 'px';
-        b.style.setProperty('--c', COLORS[(i * 3 + j * 2 + (seg.books.length > 3 ? m >> 2 : m)) % COLORS.length]);
-        const longest = Math.max(...k.title.split(' ').map(t => t.length));
-        const two = !flat && k.title.includes(' ') && k.title.length > 6 && bw >= 30;
-        if (two) b.classList.add('two');
-        const fs = flat ? Math.min(bw / (longest * 0.62), bh * 0.24, 22) : two ? Math.min(bw * 0.34, bh * 0.68 / (longest * 0.66), 17) : Math.min(bw * 0.42, bh * 0.7 / (k.title.length * 0.66), 19);
-        b.style.fontSize = Math.max(fs, 8) + 'px';
-        b.append(el('span', k.title));
-        if (k.sub) b.append(el('small', k.sub));
-        row.append(b);
-      });
-    });
-    host.append(row);
-  });
+  const vw = scene.clientWidth, vh = scene.clientHeight;
+  if (!vw || !vh) return;
+  const ratio = geo.w / geo.h, bottom = narrow.matches ? 92 : 60;
+  let colH = (vh - 6 - bottom) / 0.89, colW = colH * ratio;
+  const most = narrow.matches ? (vw - 20) / 2 : (vw - 110) / 3;
+  if (colW > most) { colW = most; colH = colW / ratio; }
+  cat.books.forEach((folder, i) => walk.append(column(folder, geo, Math.floor(colW), Math.floor(colH), i)));
+  walk.scrollLeft = keep; shownRoom = room;
+  arrows();
 }
+function arrows() {
+  const walk = $('walk'), far = walk.scrollWidth - walk.clientWidth, at = Math.abs(walk.scrollLeft);
+  $('walkR').hidden = !room || at < 4;
+  $('walkL').hidden = !room || far - at < 4;
+}
+$('walk').addEventListener('scroll', arrows);
+const stride = () => Math.max(160, $('walk').clientWidth * 0.75);
+$('walkL').onclick = () => $('walk').scrollBy({ left: -stride(), behavior: 'smooth' });
+$('walkR').onclick = () => $('walk').scrollBy({ left: stride(), behavior: 'smooth' });
+$('walk').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('walk').scrollBy({ left: -e.deltaY }); } }, { passive: false });
+// dragging with the mouse walks along the room
+let drag = null, dragged = false;
+$('walk').addEventListener('pointerdown', e => { dragged = false; if (e.pointerType === 'mouse' && e.button === 0) drag = { x: e.clientX, at: $('walk').scrollLeft }; });
+addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 6) dragged = true; if (dragged) $('walk').scrollLeft = drag.at - d; });
+addEventListener('pointerup', () => { drag = null; });
+$('walk').addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 new ResizeObserver(() => drawRoom()).observe($('scene'));
 $('toHall').onclick = () => { if (history.state && history.state.room) history.back(); else { room = null; drawRoom(); } };
 addEventListener('popstate', () => {
