@@ -84,13 +84,24 @@ footer a{color:var(--gold)}
 #books .soon{margin:10px auto;max-width:420px;padding:40px 20px;border:2px solid #c99a55;border-radius:10px;background:#f7ecd4;color:#2b1a0e;font-family:'Frank Ruhl Libre',serif;font-size:1.7rem;font-weight:900;box-shadow:0 7px 14px rgba(0,0,0,.5)}
 main.booksOpen>*:not(.tabs){display:none!important}
 main.booksOpen>#books{display:block!important}
+/* donation window */
+#donateBtn{display:block;margin:14px auto 0;font-family:'Frank Ruhl Libre',serif;font-size:1.2rem;font-weight:900;padding:10px 44px}
+#donate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#3b220f;padding:8px;box-sizing:border-box}
+#donate.open{display:flex}
+#donate .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 8px}
+#donate .top a{color:#f3da98;font-size:.95rem}
+#donate iframe{flex:1;width:100%;border:2px solid #c99a55;border-radius:8px;background:#fff}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="מכון השיעורים">
 </head>
 <body>
-<header><div class="sign"><h1>מכון השיעורים</h1><div class="rav">של הגאון ר' מיכל לוצקין שליט"א</div><div class="tag">שיעורים בגמרא, בתורה ובמועדים ושיחות חיזוק, להאזנה בכל עת</div><div class="count" id="total"></div></div></header>
+<header><div class="sign"><h1>מכון השיעורים</h1><div class="rav">של הגאון ר' מיכל לוצקין שליט"א</div><div class="tag">שיעורים בגמרא, בתורה ובמועדים ושיחות חיזוק, להאזנה בכל עת</div><div class="count" id="total"></div><button id="donateBtn" class="alt">תמיכה במייזם</button></div></header>
+<div id="donate" role="dialog" aria-modal="true" aria-label="תמיכה במייזם">
+ <div class="top"><button id="donateClose" class="alt">סגירה</button><a href="https://www.matara.pro/nedarimplus/online/?mosad=7001532&groupe=%D7%9E%D7%A9%D7%A4%D7%97%D7%95%D7%AA%20%D7%AA%D7%95%D7%9E%D7%9B%D7%95%D7%AA" target="_blank" rel="noopener">פתיחה בדף נפרד</a></div>
+ <iframe id="donateFrame" title="דף התרומה" allow="payment"></iframe>
+</div>
 <main>
  <nav class="tabs"><button id="lessonsTab" aria-current="page">שיעורים</button><button id="booksBtn">ספרים</button></nav>
  <section id="books"><h2>ספרי הגאון ר' מיכל לוצקין שליט"א</h2><div class="soon">עדיין בבנייה</div></section>
@@ -286,6 +297,18 @@ document.getElementById('booksBtn').onclick = () => { location.hash = 'books'; }
 document.getElementById('lessonsTab').onclick = () => { history.replaceState(null, '', location.pathname + location.search); showBooks(); };
 addEventListener('hashchange', showBooks);
 showBooks();
+// donation window: the payment page is shown inside the site; the device back button closes it
+const donateBox = document.getElementById('donate');
+const showDonate = on => {
+  donateBox.classList.toggle('open', on);
+  document.body.style.overflow = on ? 'hidden' : '';
+  const f = document.getElementById('donateFrame');
+  if (on && !f.getAttribute('src')) f.src = 'https://www.matara.pro/nedarimplus/online/?mosad=7001532&groupe=%D7%9E%D7%A9%D7%A4%D7%97%D7%95%D7%AA%20%D7%AA%D7%95%D7%9E%D7%9B%D7%95%D7%AA';
+};
+document.getElementById('donateBtn').onclick = () => { history.pushState({ donate: 1 }, ''); showDonate(true); };
+document.getElementById('donateClose').onclick = () => history.back();
+addEventListener('popstate', () => showDonate(!!(history.state && history.state.donate)));
+addEventListener('keydown', e => { if (e.key === 'Escape' && donateBox.classList.contains('open')) history.back(); });
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body></html>
