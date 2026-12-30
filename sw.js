@@ -1,4 +1,4 @@
-const C='machon-4f48b305';
+const C='machon-449d2818';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('machon-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
