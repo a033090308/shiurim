@@ -358,7 +358,7 @@ async function call(name, ...args) {
     const out = await res.json();
     if (out.error) throw new Error(out.error);
     return out.result;
-  } catch (e) { fail(e.message); throw e; }
+  } catch (e) { if (token && e.message.includes('להתחבר מחדש')) { token = ''; closePanel(); } fail(e.message); throw e; }
 }
 const folderPath = id => (lib.folders.find(f => f.id === id) || { path: [] }).path;
 function folderSelect(selected) {
@@ -432,8 +432,9 @@ const byName = (a, b) => a.localeCompare(b, 'he', { numeric: true });
 // opens the folder's list and starts the chosen lesson
 function playLesson(folder, l) {
   folder.fn();
-  const row = [...$('list').querySelectorAll('.lesson')].find(c => c.querySelector('b').textContent === l.title);
-  if (row) { row.querySelector('.play').click(); row.scrollIntoView({ block: 'nearest' }); }
+  let row = [...$('list').querySelectorAll('.lesson')].find(c => c.querySelector('b').textContent === l.title);
+  if (!row) $('list').prepend(row = card(l));
+  { row.querySelector('.play').click(); row.scrollIntoView({ block: 'nearest' }); }
 }
 // what stands on the shelves of one folder's column: its inner folders, or its lessons
 function contents(folder) {
@@ -500,13 +501,16 @@ function column(folder, geo, colW, colH, ci) {
   }
   return col;
 }
-let shownRoom = null;
+let shownRoom = null, drawnKey = '', drawnLib = null;
 const opened = new Set();
 function drawRoom() {
   const walk = $('walk'), scene = $('scene'), geo = GEO;
   const cats = categories(), cat = cats.find(c => c.id === room);
   $('hall').hidden = !!cat;
   $('roomBar').hidden = !cat;
+  const key = room + '|' + scene.clientWidth + 'x' + scene.clientHeight;
+  if (lib && lib === drawnLib && key === drawnKey && (cat || !room)) return;
+  drawnLib = lib; drawnKey = key;
   const keep = shownRoom === room ? walk.scrollLeft : 0;
   walk.textContent = '';
   if (!cat) { opened.clear(); room = shownRoom = null; drawHall(cats); arrows(); return; }
@@ -545,24 +549,33 @@ addEventListener('popstate', () => {
   if (next !== room) { room = next; closePanel(); drawRoom(); }
 });
 // the room turns with the mouse (or a finger), like looking around
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const cam = $('cam');
   let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
   const step = () => {
-    x += (tx - x) * 0.09; y += (ty - y) * 0.09;
+    x += (tx - x) * 0.18; y += (ty - y) * 0.18;
     cam.style.transform = 'perspective(1400px) scale(1.035) translate(' + (-x * 1.2) + '%,' + (-y * 0.5) + '%) rotateY(' + (x * 3.5) + 'deg) rotateX(' + (-y * 1.2) + 'deg)';
-    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.008 ? requestAnimationFrame(step) : 0;
   };
   const aim = (cx, cy) => { tx = Math.max(-1, Math.min(1, cx / innerWidth * 2 - 1)); ty = Math.max(-1, Math.min(1, cy / innerHeight * 2 - 1)); if (!raf) raf = requestAnimationFrame(step); };
   addEventListener('pointermove', e => { if ($('panel').hidden) aim(e.clientX, e.clientY); });
   document.documentElement.addEventListener('pointerleave', () => aim(innerWidth / 2, innerHeight / 2));
   step();
 }
+let backing = false;
+addEventListener('popstate', () => {
+  if (backing) { backing = false; return; }
+  const st = history.state || {};
+  if (!st.panel && !st.donate && location.hash !== '#books' && $('panel') && !$('panel').hidden) closePanel();
+});
 function syncPanel() {
   if (!$('panel')) return;
   const admin = $('admin').childElementCount > 0, books = location.hash === '#books';
   const open = books || admin || rootOpen || $('q').value.trim() !== '' || (lib ? cur !== lib.rootId : $('list').childElementCount > 0);
   $('panel').hidden = !open;
+  const marked = history.state && history.state.panel;
+  if (!backing && open && !books && !marked) history.pushState({ room, panel: 1 }, '');
+  else if (!backing && !open && marked) { backing = true; history.back(); }
   $('panel').classList.toggle('booksOpen', books);
   $('adminBtn').textContent = token ? 'ניהול' : 'כניסה לניהול';
 }
@@ -573,6 +586,8 @@ function closePanel() {
   syncPanel();
 }
 
+const norm = t => t.replace(/[-\u05BE_.,]+/g, ' ').replace(/[\u0591-\u05C7"'`\u05F3\u05F4\u2019\u201D]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+function matches(l, q) { const hay = norm(l.title + ' ' + l.path.join(' ')); return norm(q).split(' ').every(w => hay.includes(w)); }
 function render() {
   const q = $('q').value.trim(), path = folderPath(cur), list = $('list'), crumbs = $('crumbs');
   list.textContent = crumbs.textContent = '';
@@ -585,9 +600,10 @@ function render() {
   if (!q && path.length) lib.folders.filter(f => f.path.length === path.length + 1 && f.path.slice(0, -1).join('/') === path.join('/'))
     .sort((a, b) => a.path.at(-1).localeCompare(b.path.at(-1), 'he'))
     .forEach(f => list.append(tile(f)));
-  const found = lib.lessons.filter(l => q ? (l.title + ' ' + l.path.join(' ')).includes(q) : l.folderId === cur)
+  const found = lib.lessons.filter(l => q ? matches(l, q) : l.folderId === cur)
     .sort((a, b) => a.title.localeCompare(b.title, 'he', { numeric: true }));
   found.slice(0, 200).forEach(l => list.append(card(l)));
+  if (q && !found.length) list.append(el('p', 'לא נמצאו שיעורים. נסו מילה אחרת.'));
   if (found.length > 200) list.append(el('p', 'מוצגים 200 מתוך ' + found.length + '. לצמצום הרשימה הקלידו בחיפוש.'));
   syncPanel();
 }
@@ -613,7 +629,7 @@ function tile(f) {
 function card(l) {
   const c = el('div', '', { className: 'row lesson' }), body = el('div'), bar = el('div', '', { className: 'bar' });
   c.append(el('b', l.title), el('small', l.path.join(' / ')), bar, body);
-  bar.append(btn('להאזנה', () => { c.classList.add('open'); body.textContent = ''; body.append(el('iframe', '', { src: 'https://drive.google.com/file/d/' + l.audioId + '/preview' })); }, 'play'));
+  bar.append(btn('להאזנה', () => { document.querySelectorAll('#list .lesson iframe').forEach(f => f.remove()); c.classList.add('open'); body.textContent = ''; body.append(el('iframe', '', { src: 'https://drive.google.com/file/d/' + l.audioId + '/preview' })); }, 'play'));
   if (token) adminTools(l, bar, body);
   return c;
 }
@@ -703,13 +719,21 @@ $('adminBtn').onclick = async () => {
   else c.append(el('h3', 'כניסה לניהול'), field('סיסמה', pass), btn('כניסה', enter));
   box.append(c);
 };
-$('q').oninput = () => { if (lib) { rootOpen = false; if (location.hash) history.replaceState(null, '', location.pathname); render(); } };
+let typing = 0;
+$('q').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { if (lib) { rootOpen = false; if (location.hash) history.replaceState(null, '', location.pathname); render(); } }, 160); };
 function load() {
-  say('טוען את השיעורים...');
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('machon-lib')); } catch (e) {}
+  if (saved && saved.rootId) { cur = saved.rootId; update(saved); } else { saved = null; say('טוען את השיעורים...'); }
   fetch(API + '?api=lib', { credentials: 'omit' })
     .then(r => { if (!r.ok) throw new Error('שגיאה ' + r.status); return r.json(); })
-    .then(l => { cur = l.rootId; update(l); })
-    .catch(e => { say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב. (' + e.message + ')'), btn('ניסיון נוסף', load)); });
+    .then(l => {
+      const text = JSON.stringify(l), same = saved && text === JSON.stringify(saved);
+      try { localStorage.setItem('machon-lib', text); } catch (e) {}
+      if (!saved) { cur = l.rootId; update(l); }
+      else if (!same && !token && !$('list').querySelector('iframe')) update(l);   // never cut a playing lesson
+    })
+    .catch(e => { if (saved) return; say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב. (' + e.message + ')'), btn('ניסיון נוסף', load)); });
 }
 load();
 // the panel over the room: a section, search results, books or admin
