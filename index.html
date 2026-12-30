@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank">
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <style>:root{--v:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27320%27%20height%3D%27320%27%3E%3Cfilter%20id%3D%27w%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.11%200.006%27%20numOctaves%3D%274%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.14%200%200%200%200%20.06%200%200%200%200%20.01%201.9%200%200%200%20-.55%27/%3E%3C/filter%3E%3Crect%20width%3D%27320%27%20height%3D%27320%27%20filter%3D%27url%28%23w%29%27/%3E%3C/svg%3E");--hz:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27320%27%20height%3D%27320%27%3E%3Cfilter%20id%3D%27w%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.006%200.11%27%20numOctaves%3D%274%27%20seed%3D%2711%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.14%200%200%200%200%20.06%200%200%200%200%20.01%201.9%200%200%200%20-.55%27/%3E%3C/filter%3E%3Crect%20width%3D%27320%27%20height%3D%27320%27%20filter%3D%27url%28%23w%29%27/%3E%3C/svg%3E");--wood:#8a5429;--gold:#e8c77e;--brass:#b8903f;--ink:#2b1a0e;--paper:#f8eed6;--soft:#7d6648}
 *{box-sizing:border-box}
 body{margin:0;font-family:Assistant,Arial,sans-serif;background:#4a2a12 var(--v);color:var(--ink);font-size:17px}
@@ -302,6 +303,55 @@ html,body{height:100%;overflow:hidden}
 .room .walkBtn[hidden]{display:none}
 #walkR{right:4px}#walkL{left:4px}
 @media(max-width:759px){.room .walkBtn{width:30px;height:44px;font-size:26px}}
+
+/* ===== audio rooms: cassettes, discs, player ===== */
+#scene.audio{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.45)),repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 11px,rgba(255,200,130,.05) 11px 14px,transparent 14px 29px),linear-gradient(90deg,#3a2413,#5a3b1f 50%,#3a2413)}
+.rack{flex:none;display:grid;grid-auto-flow:column;direction:rtl;align-content:start}
+#walk>.rack{margin-inline:auto}
+.cell{display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;min-width:0;background:linear-gradient(#d9ac62,#8a6434 30%,#3f2a15) bottom/100% 8px no-repeat}
+.room .rack .tape,.room #list .tape{position:relative;display:block;width:var(--cw,200px);max-width:100%;margin:0;padding:0;min-height:0;border:0;background:none;box-shadow:none;cursor:pointer;font-family:inherit;line-height:1.1;transition:transform .15s,filter .15s}
+.tape svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
+.tapeName{position:absolute;left:8%;right:8%;top:8%;height:22%;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#2a1a0c;font-size:calc(var(--cw,200px) * .088)}
+.tapeName b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tape small{position:absolute;left:8%;right:8%;top:31.5%;color:#6b4a24;font-weight:700;font-size:calc(var(--cw,200px) * .058)}
+.room .rack .tape:hover,.room .rack .tape:focus-visible,.room #list .tape:hover,.room #list .tape:focus-visible{transform:translateY(-5px);filter:brightness(1.15)}
+.reel{animation:spin 2.4s linear infinite paused}
+.tape:hover .reel,.tape:focus-visible .reel{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.room .rack .cd{position:relative;width:var(--cw);max-width:100%;margin:0;padding:0;min-height:0;aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;cursor:pointer;font-family:inherit;border:1px solid #d9ac62;border-radius:5px;overflow:hidden;background:linear-gradient(120deg,rgba(255,255,255,.22),rgba(255,255,255,0) 35%),#2c1c0e;box-shadow:0 5px 9px rgba(0,0,0,.55);transition:transform .15s}
+.platter{display:block;flex:none;width:86%;aspect-ratio:1;margin-top:5%;border-radius:50%;background:radial-gradient(circle,#2c1c0e 0 7%,#e9d3a4 7.5% 17%,rgba(60,40,20,.55) 17.5% 19%,transparent 19.5%),repeating-radial-gradient(circle,rgba(255,255,255,.1) 0 1px,transparent 1px 3px),conic-gradient(#8a6434,#f7e3ae,#a57c42,#5f431f,#d9b36c,#fff0c4,#8a6434,#5f431f,#8a6434)}
+.cd b{flex:1;align-self:stretch;margin-top:5%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;overflow:hidden;background:#f3e3bd;color:#2a1a0c;line-height:1.1;font-size:calc(var(--cw) * .095)}
+.room .rack .cd:hover,.room .rack .cd:focus-visible{transform:translateY(-5px)}
+.cd:hover .platter,.cd:focus-visible .platter{animation:spin 1.6s linear infinite}
+#deck{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 12px));display:flex;align-items:center;gap:10px;padding:7px 12px;box-sizing:border-box;direction:rtl;border:2px solid #d9ac62;border-radius:14px;background:linear-gradient(#6b4928,#33200f);box-shadow:inset 0 1px 2px rgba(255,225,170,.4),0 6px 14px rgba(0,0,0,.6);z-index:2;pointer-events:none}
+#deck[hidden]{display:none}
+.speaker{flex:none;height:100%;aspect-ratio:1;border-radius:50%;border:3px solid #b98a45;box-sizing:border-box;background:radial-gradient(circle,#d9ac62 0 14%,#1c1108 16% 34%,transparent 35%),radial-gradient(#3b2614 1px,#1c1108 1.6px) 0 0/6px 6px}
+.screen{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;border-radius:6px;background:#1c1108;border:1px solid #b98a45;color:#ffd98a;text-shadow:0 0 8px rgba(255,200,100,.8)}
+.screen b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.85rem,2.6vh,1.3rem)}.screen small{font-size:.78rem}
+.keys{flex:none;width:74px;height:26px;background:linear-gradient(90deg,#e9d3a4 0 20px,transparent 20px 27px,#e9d3a4 27px 47px,transparent 47px 54px,#e9d3a4 54px);border-radius:4px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+@media(max-width:759px){.keys{display:none}}
+/* the lesson list: every lesson is a disc in the player */
+#panel #list .tape{--cw:200px;justify-self:center}
+.room #panel .lesson{position:relative;padding-inline-start:76px;min-height:64px;border-inline-start:1px solid #b98a45}
+.room #panel .lesson::before{content:"";position:absolute;inset-inline-start:11px;top:11px;width:52px;height:52px;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.5);background:radial-gradient(circle,#2c1c0e 0 8%,#e9d3a4 9% 20%,transparent 21%),conic-gradient(#8a6434,#f7e3ae,#a57c42,#5f431f,#d9b36c,#fff0c4,#8a6434,#5f431f,#8a6434)}
+.room #panel .lesson.open::before{animation:spin 2s linear infinite}
+.lesson iframe{box-sizing:border-box;border:8px solid #33200f;border-radius:10px;background:#1c1108;box-shadow:0 0 0 2px #d9ac62}
+@media(prefers-reduced-motion:reduce){.reel,.platter,.lesson::before{animation:none!important}}
+
+.lesson .player{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;padding:14px 12px;border:2px solid #d9ac62;border-radius:14px;background:linear-gradient(#5a3d20,#2a1a0c);color:#ffe2a4}
+.bigTape{position:relative;width:min(280px,100%,42vh);--cw:280px}
+.bigTape svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.bigTape .tapeName{top:9%;height:20%;font-size:clamp(.8rem,3.6vw,1.05rem)}
+.player.spinning .reel{animation-play-state:running}
+.player .state{min-height:1.2em;font-size:.9rem}
+.times{display:flex;align-items:center;gap:8px;width:min(520px,100%);direction:ltr;font-size:.85rem;font-variant-numeric:tabular-nums}
+.times .seek{flex:1;min-width:0;margin:0;padding:0;accent-color:#d9ac62;border:0;background:transparent;box-shadow:none}
+.keysRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.room #panel .player button{width:auto;margin:0;padding:7px 12px;font-family:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid #fff0c4;background:linear-gradient(#f3d691,#c99a4a);color:#33200f;text-shadow:none}
+.room #panel .player button.main{width:52px;height:52px;padding:0;border-radius:50%;font-size:1.2rem}
+.lesson.open .play{display:none}
+@media(max-width:759px){.room #panel #title{padding-inline:96px}.room #panel .lesson.open{padding-inline-start:10px}.room #panel .lesson.open::before{display:none}.keysRow{gap:6px;flex-wrap:nowrap}.room #panel .player button{padding:7px 8px}.room #panel .player button.main{flex:none;width:48px;height:48px;padding:0}}
+@media(prefers-reduced-motion:reduce){.player .reel{animation:none}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -312,13 +362,13 @@ html,body{height:100%;overflow:hidden}
  <div class="top">
   <h1>מכון השיעורים</h1><div class="rav">של הגאון ר' מיכל לוצקין שליט"א</div>
   <div class="tools">
-   <input type="search" id="q" placeholder="חיפוש שיעור או מדור" aria-label="חיפוש שיעור">
+   <input type="search" id="q" placeholder="חיפוש שיעור או נושא" aria-label="חיפוש שיעור">
    <button id="donateBtn" class="alt">לתמיכה במייזם</button>
    <div class="count" id="total"></div>
   </div>
  </div>
  <div class="stage">
-  <div id="hall"></div><div id="roomBar" hidden><button type="button" id="toHall">→ חזרה לשערים</button><b id="roomName"></b></div><div id="scene"><div id="cam"><div id="walk"></div></div><button type="button" id="walkR" class="walkBtn" aria-label="ימינה">›</button><button type="button" id="walkL" class="walkBtn" aria-label="שמאלה">‹</button></div>
+  <div id="hall"></div><div id="roomBar" hidden><button type="button" id="toHall">→ חזרה לשערים</button><b id="roomName"></b></div><div id="scene"><div id="cam"><div id="walk"></div></div><div id="deck" hidden></div><button type="button" id="walkR" class="walkBtn" aria-label="ימינה">›</button><button type="button" id="walkL" class="walkBtn" aria-label="שמאלה">‹</button></div>
    <div class="onfloor">
     <button id="adminBtn" class="alt">כניסה לניהול</button>
     <div class="credit">
@@ -327,7 +377,7 @@ html,body{height:100%;overflow:hidden}
     </div>
    </div>
   <section id="panel" hidden>
-   <button id="closePanel" class="alt">✕ חזרה לחדר</button>
+   <button id="closePanel" class="alt">✕ סגירה</button>
    <section id="books"><h2>ספרי הגאון ר' מיכל לוצקין שליט"א</h2><div class="soon">עדיין בבנייה</div></section>
    <div class="inside">
     <div class="bar" id="crumbs"></div>
@@ -354,11 +404,11 @@ function fail(message) { say(message); setTimeout(say, 6000); }
 async function call(name, ...args) {
   try {
     const res = await fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: name, args }) });
-    if (!res.ok) throw new Error('שגיאת שרת ' + res.status);
+    if (!res.ok) throw new Error('השרת לא זמין כרגע (' + res.status + '). נסו שוב בעוד רגע');
     const out = await res.json();
     if (out.error) throw new Error(out.error);
     return out.result;
-  } catch (e) { if (token && e.message.includes('להתחבר מחדש')) { token = ''; closePanel(); } fail(e.message); throw e; }
+  } catch (e) { if (token && e.message.includes('להתחבר מחדש')) { token = ''; closePanel(); } fail(e instanceof TypeError ? 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב' : e.message); throw e; }
 }
 const folderPath = id => (lib.folders.find(f => f.id === id) || { path: [] }).path;
 function folderSelect(selected) {
@@ -369,7 +419,7 @@ function folderSelect(selected) {
 }
 const HIDDEN = ['ניגונים'];
 const visible = l => ({ ...l, folders: l.folders.filter(f => !f.path.some(p => HIDDEN.includes(p.trim()))), lessons: l.lessons.filter(x => !x.path.some(p => HIDDEN.includes(p.trim()))) });
-function update(l) { lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
+function update(l) { if (token) keep(l); lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
 
 const narrow = matchMedia('(max-width:759px)');
 const GEO = {"w":520,"h":1145,"slots":[{"bay":[[0.1091,0.1542],[0.8909,0.1542],[0.8909,0.2878],[0.1091,0.2878]],"board":[[0.1091,0.3003],[0.8909,0.3003],[0.8909,0.3286],[0.1091,0.3286]]},{"bay":[[0.1091,0.3428],[0.8909,0.3428],[0.8909,0.4763],[0.1091,0.4763]],"board":[[0.1091,0.4889],[0.8909,0.4889],[0.8909,0.5171],[0.1091,0.5171]]},{"bay":[[0.1091,0.5313],[0.8909,0.5313],[0.8909,0.6648],[0.1091,0.6648]],"board":[[0.1091,0.6774],[0.8909,0.6774],[0.8909,0.7057],[0.1091,0.7057]]},{"bay":[[0.1091,0.7198],[0.8909,0.7198],[0.8909,0.8533],[0.1091,0.8533]],"board":[[0.1091,0.8659],[0.8909,0.8659],[0.8909,0.8942],[0.1091,0.8942]]}]};
@@ -397,13 +447,12 @@ function categories() {
     if (loose) { const open = () => { rootOpen = true; syncPanel(); }; out.push({ id: 'loose', total: loose, direct: true, name: 'שיעורים נוספים', open, books: [{ title: 'שיעורים נוספים', n: loose, fn: open, id: lib.rootId, w: 2 }], w: 2 }); }
   }
   out.sort((a, b) => b.w - a.w || a.name.localeCompare(b.name, 'he'));
-  const open = () => { location.hash = 'books'; };
+  const open = () => {};
   out.push({ id: 'books', name: 'ספרים', open, books: [{ title: 'ספרים', sub: 'עדיין בבנייה', fn: open, w: 2 }], w: 2 });
   return out;
 }
 let room = null;
 function enter(cat) {
-  if (cat.id === 'books') { location.hash = 'books'; return; }
   history.pushState({ room: cat.id }, '');
   room = cat.id; drawRoom();
 }
@@ -421,7 +470,8 @@ function drawHall(cats) {
     plate.append(el('b', cat.name), el('small', cat.id === 'books' ? 'עדיין בבנייה' : count(cat.total)));
     g.append(win, doors, plate);
     g.onclick = () => {
-      if (cat.id === 'books' || matchMedia('(prefers-reduced-motion: reduce)').matches) return enter(cat);
+      if (hall.querySelector('.opening')) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return enter(cat);
       g.classList.add('opening'); setTimeout(() => { g.classList.remove('opening'); enter(cat); }, 650);
     };
     row.append(g);
@@ -501,6 +551,64 @@ function column(folder, geo, colW, colH, ci) {
   }
   return col;
 }
+const REEL = x => '<g class="reel" style="transform-origin:' + x + 'px 70px"><circle cx="' + x + '" cy="70" r="13" fill="#e9d3a4"/><circle cx="' + x + '" cy="70" r="5" fill="#24160a"/>' +
+  [0, 60, 120, 180, 240, 300].map(a => '<rect x="' + (x - 1.6) + '" y="57.5" width="3.2" height="7" fill="#6b4a24" transform="rotate(' + a + ' ' + x + ' 70)"/>').join('') + '</g>';
+const TAPE = '<svg viewBox="0 0 200 126" aria-hidden="true"><rect x="1" y="1" width="198" height="124" rx="9" fill="#3b2614" stroke="#b98a45" stroke-width="2"/>' +
+  '<rect x="10" y="9" width="180" height="84" rx="5" fill="#f3e3bd"/><path d="M10 38H190" stroke="#c99a4a" stroke-width="2"/><rect x="46" y="54" width="108" height="32" rx="16" fill="#2a1a0c"/>' +
+  '<path d="M84 61h32v18H84z" fill="#6b4a24"/>' + REEL(65) + REEL(135) +
+  '<path d="M40 125L52 100h96l12 25z" fill="#24160a" stroke="#b98a45"/><g fill="#d9ac62"><circle cx="66" cy="113" r="4"/><circle cx="134" cy="113" r="4"/><rect x="86" y="108" width="8" height="8"/><rect x="106" y="108" width="8" height="8"/>' +
+  '<circle cx="9" cy="117" r="3"/><circle cx="191" cy="117" r="3"/></g></svg>';
+function cassette(title, sub, fn) {
+  const b = el('button', '', { type: 'button', className: 'tape', onclick: fn, title: title + (sub ? ' · ' + sub : '') });
+  b.setAttribute('aria-label', b.title);
+  b.innerHTML = TAPE;
+  const label = el('span', '', { className: 'tapeName' });
+  label.append(el('b', title));
+  b.append(label);
+  if (sub) b.append(el('small', sub));
+  return b;
+}
+function disc(title, fn) {
+  const b = el('button', '', { type: 'button', className: 'cd', onclick: fn, title });
+  b.setAttribute('aria-label', 'להאזנה: ' + title);
+  b.append(el('span', '', { className: 'platter', ariaHidden: 'true' }), el('b', title));
+  return b;
+}
+// one rack of shelves: a cassette for every folder, or a disc for every lesson of a folderless subject
+function drawRack(cat, walk, vw, vh, bottom) {
+  const direct = cat.direct && cat.books.length === 1;
+  const items = direct ? contents(cat.books[0]) : cat.books;
+  const top = vh >= 430 ? Math.round(Math.min(92, vh * 0.16)) : 0;
+  const deck = $('deck');
+  deck.textContent = ''; deck.hidden = !top; deck.style.height = top + 'px';
+  const screen = el('span', '', { className: 'screen' });
+  screen.append(el('b', cat.name), el('small', count(cat.total)));
+  const speaker = () => el('i', '', { className: 'speaker' });
+  deck.append(speaker(), screen, el('i', '', { className: 'keys' }), speaker());
+  const H = vh - top - bottom - 14, W = vw - (narrow.matches ? 16 : 110), gap = narrow.matches ? 10 : 18;
+  const ratio = direct ? 0.8 : 1.3, extra = 14;
+  const max = direct ? 165 : 240, min = direct ? 108 : 146;
+  let cw = max, rows = 1;
+  for (; cw >= min; cw -= 4) {
+    rows = Math.max(1, Math.floor(H / (cw / ratio + extra)));
+    if (rows * Math.floor(W / (cw + gap)) >= items.length) break;
+  }
+  if (cw < min) { cw = min; rows = Math.max(1, Math.floor(H / (cw / ratio + extra))); }
+  const cellH = Math.min(cw / ratio + extra, H / rows);
+  if (cellH < cw / ratio + extra) cw = Math.floor((cellH - extra) * ratio);
+  rows = Math.min(rows, items.length || 1);
+  const rack = el('div', '', { className: 'rack' + (direct ? ' discs' : '') });
+  rack.style.gridTemplateRows = 'repeat(' + rows + ',' + Math.floor(cellH) + 'px)';
+  rack.style.gridAutoColumns = (cw + gap) + 'px';
+  rack.style.marginTop = top + 4 + 'px';
+  rack.style.setProperty('--cw', cw + 'px');
+  items.forEach(k => {
+    const cell = el('div', '', { className: 'cell' });
+    cell.append(direct ? disc(k.title, k.fn) : cassette(k.title, count(k.n), k.fn));
+    rack.append(cell);
+  });
+  walk.append(rack);
+}
 let shownRoom = null, drawnKey = '', drawnLib = null;
 const opened = new Set();
 function drawRoom() {
@@ -513,15 +621,21 @@ function drawRoom() {
   drawnLib = lib; drawnKey = key;
   const keep = shownRoom === room ? walk.scrollLeft : 0;
   walk.textContent = '';
+  scene.classList.toggle('audio', !!cat && cat.id !== 'books');
+  $('deck').hidden = true; $('roomName').hidden = false;
   if (!cat) { opened.clear(); room = shownRoom = null; drawHall(cats); arrows(); return; }
-  $('roomName').textContent = cat.name;
+  $('roomName').textContent = cat.id === 'books' ? 'ספרים · עדיין בבנייה' : cat.name;
   const vw = scene.clientWidth, vh = scene.clientHeight;
   if (!vw || !vh) return;
-  const ratio = geo.w / geo.h, bottom = narrow.matches ? 92 : 60;
-  let colH = (vh - 6 - bottom) / 0.89, colW = colH * ratio;
-  const most = narrow.matches ? (vw - 20) / 2 : (vw - 110) / 3;
-  if (colW > most) { colW = most; colH = colW / ratio; }
-  cat.books.forEach((folder, i) => walk.append(column(folder, geo, Math.floor(colW), Math.floor(colH), i)));
+  const bottom = narrow.matches ? 92 : 60;
+  if (cat.id === 'books') {
+    const ratio = geo.w / geo.h;
+    let colH = (vh - 6 - bottom) / 0.89, colW = colH * ratio;
+    const most = narrow.matches ? (vw - 20) / 2 : (vw - 110) / 3;
+    if (colW > most) { colW = most; colH = colW / ratio; }
+    for (let i = 0; i < (narrow.matches ? 4 : 5); i++) walk.append(column({ title: 'ספרים', sub: 'עדיין בבנייה', id: 'b' + i, fn: () => {} }, geo, Math.floor(colW), Math.floor(colH), i));
+  } else drawRack(cat, walk, vw, vh, bottom);
+  $('roomName').hidden = !$('deck').hidden;
   walk.scrollLeft = keep; shownRoom = room;
   arrows();
 }
@@ -604,32 +718,75 @@ function render() {
     .sort((a, b) => a.title.localeCompare(b.title, 'he', { numeric: true }));
   found.slice(0, 200).forEach(l => list.append(card(l)));
   if (q && !found.length) list.append(el('p', 'לא נמצאו שיעורים. נסו מילה אחרת.'));
-  if (found.length > 200) list.append(el('p', 'מוצגים 200 מתוך ' + found.length + '. לצמצום הרשימה הקלידו בחיפוש.'));
+  if (found.length > 200) list.append(el('p', 'מוצגים 200 מתוך ' + found.length + '. לצמצום הרשימה הוסיפו מילה בחיפוש.'));
   syncPanel();
 }
 
 function tile(f) {
   const p = f.path.join('/'), n = lib.lessons.filter(l => (l.path.join('/') + '/').startsWith(p + '/')).length;
   const open = () => { cur = f.id; render(); };
-  const c = el('div', '', { className: 'folder', tabIndex: 0, onclick: open, onkeydown: e => { if (e.key === 'Enter') open(); } });
-  const niche = el('div', '', { className: 'niche', ariaHidden: 'true' }), plaque = el('div', '', { className: 'plaque' });
-  const colors = ['#5b3b1b', '#52371c', '#43301e', '#4c2b13', '#2a2320'];
-  let seed = [...p].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-  for (let i = 0; i < 12; i++) {
-    const s = el('i'), set = Math.floor(i / 4);
-    s.style.setProperty('--c', colors[(seed + set * 2) % colors.length]);
-    s.style.height = 78 + ((seed + set * 3) % 4) * 7 + 'px';
-    niche.append(s);
-  }
-  plaque.append(el('b', f.path.at(-1)), el('small', n === 1 ? 'שיעור אחד' : n + ' שיעורים'));
-  c.append(niche, el('div', '', { className: 'shelf' }), plaque);
-  return c;
+  return cassette(f.path.at(-1), count(n), open);
 }
 
+const SOURCES = id => ['https://drive.usercontent.google.com/download?export=download&id=' + id, 'https://docs.google.com/uc?export=download&id=' + id];
+const clock = t => { if (!isFinite(t)) return '--:--'; t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
+let speed = 1;
+function stopPlayers() {
+  document.querySelectorAll('#list audio').forEach(a => a.pause());
+  document.querySelectorAll('#list .player, #list .lesson iframe').forEach(f => f.remove());
+  document.querySelectorAll('#list .lesson.open').forEach(x => x.classList.remove('open'));
+}
+function play(c, body, l) {
+  stopPlayers(); c.classList.add('open'); body.textContent = ''; body.className = '';
+  const box = el('div', '', { className: 'player' }), tape = el('div', '', { className: 'bigTape' });
+  tape.innerHTML = TAPE;
+  const label = el('span', '', { className: 'tapeName' }); label.append(el('b', l.title)); tape.append(label);
+  const audio = el('audio', '', { preload: 'auto' }), seek = el('input', '', { type: 'range', min: 0, max: 1000, value: 0, className: 'seek' });
+  seek.setAttribute('aria-label', 'מיקום בשיעור');
+  const now = el('span', '0:00'), all = el('span', '--:--'), state = el('div', 'טוען את השיעור...', { className: 'state', role: 'status' });
+  const times = el('div', '', { className: 'times' }); times.append(now, seek, all);
+  const toggle = btn('❚❚', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }, 'main');
+  toggle.setAttribute('aria-label', 'נגן או השהה');
+  const jump = d => { if (isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + d)); };
+  const rate = btn('×' + speed, () => { speed = speed >= 2 ? 1 : speed + 0.25; audio.playbackRate = speed; rate.textContent = '×' + speed; });
+  rate.setAttribute('aria-label', 'מהירות השמעה');
+  const keys = el('div', '', { className: 'keysRow' });
+  const back = btn('‹‹ 15 שנ\'', () => jump(-15), 'back'), fwd = btn('15 שנ\' ››', () => jump(15), 'fwd');
+  back.setAttribute('aria-label', '15 שניות אחורה'); fwd.setAttribute('aria-label', '15 שניות קדימה');
+  keys.append(back, toggle, fwd, rate);
+  box.append(tape, state, times, keys, audio); body.append(box);
+  const sources = SOURCES(l.audioId); let at = 0, seeking = false, resume = 0;
+  const place = 'machon-at-' + l.audioId;   // where this listener stopped
+  try { resume = Number(localStorage.getItem(place)) || 0; } catch (e) {}
+  const start = () => { audio.src = sources[at]; audio.playbackRate = speed; audio.play().catch(() => { toggle.textContent = '►'; }); };
+  const spin = on => { box.classList.toggle('spinning', on); toggle.textContent = on ? '❚❚' : '►'; };
+  audio.onloadedmetadata = () => { all.textContent = clock(audio.duration); audio.playbackRate = speed; if (resume > 5 && resume < audio.duration - 15) audio.currentTime = resume; };
+  audio.onplaying = () => { state.textContent = ''; spin(true); };
+  audio.oncanplay = () => { if (audio.paused) { state.textContent = ''; toggle.textContent = '►'; } };
+  audio.onwaiting = () => { state.textContent = 'טוען...'; box.classList.remove('spinning'); };
+  audio.onpause = () => spin(false);
+  audio.onended = () => { spin(false); try { localStorage.removeItem(place); } catch (e) {} };
+  let saved = 0;
+  audio.ontimeupdate = () => {
+    now.textContent = clock(audio.currentTime);
+    if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+    if (Math.abs(audio.currentTime - saved) > 5) { saved = audio.currentTime; try { localStorage.setItem(place, Math.floor(saved)); } catch (e) {} }
+  };
+  seek.oninput = () => { seeking = true; if (audio.duration) now.textContent = clock(seek.value / 1000 * audio.duration); };
+  seek.onchange = () => { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; seeking = false; };
+  audio.onerror = () => {
+    if (!box.isConnected) return;
+    if (++at < sources.length) return start();
+    // Drive refused to stream the file to us: its own player still works
+    box.remove(); body.append(el('iframe', '', { src: 'https://drive.google.com/file/d/' + l.audioId + '/preview', title: l.title }));
+  };
+  start();
+  c.scrollIntoView({ block: 'nearest' });
+}
 function card(l) {
   const c = el('div', '', { className: 'row lesson' }), body = el('div'), bar = el('div', '', { className: 'bar' });
   c.append(el('b', l.title), el('small', l.path.join(' / ')), bar, body);
-  bar.append(btn('להאזנה', () => { document.querySelectorAll('#list .lesson iframe').forEach(f => f.remove()); c.classList.add('open'); body.textContent = ''; body.append(el('iframe', '', { src: 'https://drive.google.com/file/d/' + l.audioId + '/preview' })); }, 'play'));
+  bar.append(btn('להאזנה', () => play(c, body, l), 'play'));
   if (token) adminTools(l, bar, body);
   return c;
 }
@@ -640,11 +797,12 @@ function adminTools(l, bar, body) {
   bar.append(btn('שינוי שם / העברה', () => {
     const name = el('input', '', { value: l.title }), sel = folderSelect(l.folderId);
     body.textContent = ''; body.className = 'bar';
-    body.append(name, sel, btn('שמירה', async () => { say('מעדכן...'); update(await call('adminEdit', token, l.key, name.value, sel.value)); }));
+    const save = btn('שמירה', () => busy(save, 'שומר...', async () => { update(await call('adminEdit', token, l.key, name.value, sel.value)); note('השינוי נשמר'); }));
+    body.append(name, sel, save);
   }, 'alt'), btn('מחיקה', async e => {
     const b = e.currentTarget;
-    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'לחיצה נוספת להעברה לאשפה'; return setTimeout(() => { delete b.dataset.sure; b.textContent = 'מחיקה'; }, 4000); }
-    say('מוחק...'); update(await call('adminTrash', token, l.key));
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'לאישור המחיקה לחצו שוב'; return setTimeout(() => { delete b.dataset.sure; b.textContent = 'מחיקה'; }, 4000); }
+    busy(b, 'מוחק...', async () => { update(await call('adminTrash', token, l.key)); note('השיעור הועבר לאשפה'); });
   }, 'alt'));
 }
 
@@ -658,18 +816,27 @@ async function upload(folderId, file, name) {
   return key;
 }
 
+function note(text) { say(text); setTimeout(say, 5000); }
+// a button does its work once: no double sending while the server answers
+async function busy(button, text, work) {
+  if (button.disabled) return;
+  button.disabled = true; if (text) say(text);
+  try { await work(); } catch (e) {} finally { button.disabled = false; }
+}
+let uploading = false;
+addEventListener('beforeunload', e => { if (uploading) e.preventDefault(); });
 function field(label, input) { const w = el('label', '', { className: 'field' }); w.append(el('span', label), input); return w; }
 
 function adminPanel() {
   const box = $('admin'); box.textContent = '';
   const c = el('div', '', { className: 'card form' });
-  const folder = folderSelect(cur), sub = el('input', '', { placeholder: 'להשאיר ריק אם בוחרים מדור קיים' });
-  const title = el('input', '', { placeholder: 'ריק = לפי שם הקובץ' });
+  const folder = folderSelect(cur), sub = el('input', '', { placeholder: 'ריק = בלי מדור חדש' });
+  const title = el('input', '', { placeholder: 'ריק = שם הקובץ' });
   const audio = el('input', '', { type: 'file', accept: 'audio/*' });
   const go = btn('העלאת השיעור', async () => {
     const a = audio.files[0];
-    if (!a) return say('יש לבחור קובץ שמע');
-    go.disabled = true;
+    if (!a) return note('בחרו קובץ שמע');
+    go.disabled = true; uploading = true;
     try {
       let target = folder.value;
       const fresh = sub.value.replace(/[\/\\]/g, ' ').trim();
@@ -683,11 +850,11 @@ function adminPanel() {
       await upload(target, a, name + ext);
       cur = target; update(await call('getLibrary')); adminPanel();
       say('השיעור הועלה'); setTimeout(say, 5000);
-    } finally { go.disabled = false; }
+    } finally { go.disabled = false; uploading = false; }
   });
-  c.append(el('h3', 'העלאת שיעור'), field('מדור', folder), field('מדור חדש (ייווצר בתוך המדור שנבחר. למדור ראשי בוחרים "ראשי")', sub),
+  c.append(el('h3', 'העלאת שיעור'), field('מדור', folder), field('מדור חדש, לא חובה (נפתח בתוך המדור שנבחר למעלה)', sub),
     field('שם השיעור', title), field('קובץ השמע', audio), go,
-    btn('רענון מהדרייב', async () => { say('סורק את התיקיות...'); update(await call('adminRefresh', token)); adminPanel(); }, 'alt'));
+    btn('רענון מהדרייב', e => busy(e.currentTarget, 'סורק את התיקיות...', async () => { update(await call('adminRefresh', token)); adminPanel(); note('הרשימה עודכנה'); }), 'alt'));
   box.append(c, passwordCard(), btn('יציאה מניהול', () => { token = ''; closePanel(); }));
 }
 
@@ -704,36 +871,46 @@ function passwordCard() {
   return c;
 }
 
-$('adminBtn').onclick = async () => {
+$('adminBtn').onclick = () => {
   if (token) { adminPanel(); return render(); }
   const box = $('admin'); box.textContent = '';
-  const setup = await call('adminNeedsSetup');
-  const c = el('div', '', { className: 'card form' }), pass = passInput(), again = passInput();
-  const enter = async () => {
-    if (setup && pass.value !== again.value) { say('הסיסמאות אינן זהות'); return setTimeout(say, 5000); }
-    token = await call(setup ? 'adminSetup' : 'adminLogin', pass.value);
-    adminPanel(); render();
-  };
-  pass.onkeydown = again.onkeydown = e => { if (e.key === 'Enter') enter(); };
-  if (setup) c.append(el('h3', 'בחירת סיסמת ניהול'), field('סיסמה (לפחות 8 תווים)', pass), field('שוב הסיסמה', again), btn('שמירה וכניסה', enter));
-  else c.append(el('h3', 'כניסה לניהול'), field('סיסמה', pass), btn('כניסה', enter));
-  box.append(c);
+  const c = el('div', '', { className: 'card form' }), pass = passInput();
+  const go = btn('כניסה', () => busy(go, 'מתחבר...', async () => {
+    if (!pass.value) return note('הקלידו סיסמה');
+    token = await call('adminLogin', pass.value);
+    say(); adminPanel(); render();
+  }));
+  pass.onkeydown = e => { if (e.key === 'Enter') go.click(); };
+  c.append(el('h3', 'כניסה לניהול'), field('סיסמה', pass), go);
+  box.append(c); pass.focus();
 };
 let typing = 0;
 $('q').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { if (lib) { rootOpen = false; if (location.hash) history.replaceState(null, '', location.pathname); render(); } }, 160); };
+function keep(l) { try { localStorage.setItem('machon-lib', JSON.stringify(l)); localStorage.setItem('machon-at', Date.now()); } catch (e) {} }
+const pause = ms => new Promise(ok => setTimeout(ok, ms));
+// when many people arrive together the server may refuse some: wait a random moment and ask again
+async function fetchLib() {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(API + '?api=lib', { credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined });
+      if (!r.ok) throw new Error(r.status);
+      const l = await r.json();
+      if (!l.rootId) throw new Error('empty');
+      return l;
+    } catch (e) { if (i === 3) throw e; await pause((i + 1) * (1000 + Math.random() * 2500)); }
+  }
+}
 function load() {
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('machon-lib')); } catch (e) {}
-  if (saved && saved.rootId) { cur = saved.rootId; update(saved); } else { saved = null; say('טוען את השיעורים...'); }
-  fetch(API + '?api=lib', { credentials: 'omit' })
-    .then(r => { if (!r.ok) throw new Error('שגיאה ' + r.status); return r.json(); })
-    .then(l => {
-      const text = JSON.stringify(l), same = saved && text === JSON.stringify(saved);
-      try { localStorage.setItem('machon-lib', text); } catch (e) {}
-      if (!saved) { cur = l.rootId; update(l); }
-      else if (!same && !token && !$('list').querySelector('iframe')) update(l);   // never cut a playing lesson
-    })
-    .catch(e => { if (saved) return; say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב. (' + e.message + ')'), btn('ניסיון נוסף', load)); });
+  let saved = null, at = 0;
+  try { saved = JSON.parse(localStorage.getItem('machon-lib')); at = Number(localStorage.getItem('machon-at')); } catch (e) {}
+  if (saved && saved.rootId) { cur = saved.rootId; update(saved); if (Date.now() - at < 300000) return; }
+  else { saved = null; $('list').textContent = ''; say('טוען את השיעורים...'); }
+  fetchLib().then(l => {
+    const same = saved && JSON.stringify(l) === JSON.stringify(saved);
+    keep(l);
+    if (!saved) { cur = l.rootId; update(l); }
+    else if (!same && !token && !$('list').querySelector('.player, iframe')) update(l);   // never cut a playing lesson
+  }).catch(() => { if (saved) return; say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב.'), btn('ניסיון נוסף', load)); });
 }
 load();
 // the panel over the room: a section, search results, books or admin

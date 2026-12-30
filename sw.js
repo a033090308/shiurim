@@ -1,6 +1,10 @@
-const C='machon-1a5ff338';
-const SHELL=['./','index.html','column.webp','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='machon-05e6bbcd';
+const SHELL=['./','index.html','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('machon-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-e.respondWith(fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+const net=fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r});
+e.waitUntil(net.catch(()=>{}));
+const saved=()=>caches.match(e.request,{ignoreSearch:true});
+e.respondWith(new Promise((ok,no)=>{const t=setTimeout(()=>saved().then(r=>r&&ok(r)),2000);
+net.then(r=>{clearTimeout(t);ok(r)},x=>{clearTimeout(t);saved().then(r=>r?ok(r):no(x))})}))});
