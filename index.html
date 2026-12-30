@@ -350,7 +350,7 @@ html,body{height:100%;overflow:hidden}
 .room #panel .player button{width:auto;margin:0;padding:7px 12px;font-family:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid #fff0c4;background:linear-gradient(#f3d691,#c99a4a);color:#33200f;text-shadow:none}
 .room #panel .player button.main{width:52px;height:52px;padding:0;border-radius:50%;font-size:1.2rem}
 .lesson.open .play{display:none}
-@media(max-width:759px){.room #panel #title{padding-inline:96px}.room #panel .lesson.open{padding-inline-start:10px}.room #panel .lesson.open::before{display:none}.keysRow{gap:6px;flex-wrap:nowrap}.room #panel .player button{padding:7px 8px}.room #panel .player button.main{flex:none;width:48px;height:48px;padding:0}}
+@media(max-width:759px){.room #panel #title{padding-inline:0 108px;font-size:1.15rem;white-space:normal;text-align:center}.room #panel .lesson.open{padding-inline-start:10px}.room #panel .lesson.open::before{display:none}.keysRow{gap:6px;flex-wrap:nowrap}.room #panel .player button{padding:7px 8px}.room #panel .player button.main{flex:none;width:48px;height:48px;padding:0}}
 @media(prefers-reduced-motion:reduce){.player .reel{animation:none}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
@@ -729,6 +729,7 @@ function tile(f) {
 }
 
 const SOURCES = id => ['https://drive.usercontent.google.com/download?export=download&id=' + id, 'https://docs.google.com/uc?export=download&id=' + id];
+const DOWNLOAD = id => 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=' + id;
 const clock = t => { if (!isFinite(t)) return '--:--'; t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
 let speed = 1;
 function stopPlayers() {
@@ -786,7 +787,7 @@ function play(c, body, l) {
 function card(l) {
   const c = el('div', '', { className: 'row lesson' }), body = el('div'), bar = el('div', '', { className: 'bar' });
   c.append(el('b', l.title), el('small', l.path.join(' / ')), bar, body);
-  bar.append(btn('להאזנה', () => play(c, body, l), 'play'));
+  bar.append(btn('להאזנה', () => play(c, body, l), 'play'), btn('⬇ הורדה', () => window.open(DOWNLOAD(l.audioId), '_blank', 'noopener'), 'dl'));
   if (token) adminTools(l, bar, body);
   return c;
 }
