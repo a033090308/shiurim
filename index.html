@@ -217,6 +217,29 @@ html,body{height:100%;overflow:hidden}
 .top::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60px 46px at 12% 0,rgba(255,222,160,.75),transparent 100%),radial-gradient(60px 46px at 31% 0,rgba(255,222,160,.55),transparent 100%),radial-gradient(60px 46px at 69% 0,rgba(255,222,160,.55),transparent 100%),radial-gradient(60px 46px at 88% 0,rgba(255,222,160,.75),transparent 100%)}
 .walls::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(0,0,0,.45))}
 .walls{position:relative}
+
+/* ===== rendered room ===== */
+.stage{background:#cdbfae}
+#scene{position:relative;flex:1;min-height:0;overflow:hidden;background:#cdbfae;cursor:grab}
+#scene:active{cursor:grabbing}
+#cam{position:absolute;inset:0;transform-origin:50% 45%;will-change:transform}
+#sceneImg{position:absolute;max-width:none;user-select:none}
+.shelfRow,.shelfNames{position:absolute;display:flex;direction:rtl}
+.shelfRow{align-items:flex-end;justify-content:center;gap:2px}
+.shelfRow .gap{width:2px;flex:none}
+.room .shelfRow .book{flex:none;margin:0;padding:2px 0;min-width:0;min-height:0;border:0;border-radius:3px 3px 1px 1px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  font-family:inherit;font-weight:700;line-height:1.08;color:#ffe6a6;text-shadow:0 1px 2px #000;
+  background:linear-gradient(transparent 5%,#e0b868 5% 6.2%,#7d1b17 6.2% 12%,#e0b868 12% 13.2%,transparent 13.2% 85%,#e0b868 85% 86.2%,#141c38 86.2% 93%,#e0b868 93% 94.2%,transparent 94.2%),linear-gradient(90deg,rgba(0,0,0,.6),rgba(255,255,255,.2) 32%,rgba(255,255,255,0) 60%,rgba(0,0,0,.55)),var(--c);
+  box-shadow:0 0 6px rgba(0,0,0,.65),inset 0 2px 1px rgba(255,225,170,.35);transition:transform .15s,filter .15s}
+.book span{writing-mode:vertical-rl;white-space:nowrap}
+.book.two span{white-space:normal;height:74%;text-align:center;line-height:1.05}
+.book.flat span{writing-mode:horizontal-tb;white-space:normal;padding:0 2px}
+.book small{font-size:.72em;font-weight:400}
+.room .shelfRow .book:hover,.room .shelfRow .book:focus-visible{transform:translateY(-4px) scale(1.04);filter:brightness(1.3);outline:1px solid #ffe6a6;z-index:2}
+.shelfNames{gap:6px;align-items:center}
+.room .shelfNames .catName{margin:0;padding:0;min-width:0;width:auto;height:100%;border:0;background:none;box-shadow:none;font-family:inherit;font-weight:700;color:#ffd98a;text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap;cursor:pointer}
+.room .stage .onfloor{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 12px);z-index:2;flex-direction:row;justify-content:center;gap:14px;padding:4px 14px;border-radius:12px;background:rgba(45,18,6,.82)}
+@media(max-width:759px){.room .stage .onfloor{flex-direction:column;gap:3px}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -233,13 +256,7 @@ html,body{height:100%;overflow:hidden}
   </div>
  </div>
  <div class="stage">
-  <div class="walls">
-   <div class="cab left"><div class="crown"></div><div class="bays" id="wallL"></div><div class="base"><u></u><u></u></div></div>
-   <div class="cab back"><div class="crown"></div><div class="bays" id="wallC"></div><div class="base"><u></u><u></u><u></u><u></u></div></div>
-   <div class="cab right"><div class="crown"></div><div class="bays" id="wallR"></div><div class="base"><u></u><u></u></div></div>
-  </div>
-  <div class="ground">
-   <div class="rug" aria-hidden="true"></div>
+  <div id="scene"><div id="cam"><img id="sceneImg" alt=""><div id="shelves"></div></div></div>
    <div class="onfloor">
     <button id="adminBtn" class="alt">כניסה לניהול</button>
     <div class="credit">
@@ -247,7 +264,6 @@ html,body{height:100%;overflow:hidden}
      <div>מערכת זו הוקמה על ידי חברת <a href="https://a033090308.github.io/advanced-solutions/" rel="noopener"><bdi>YMG</bdi> פתרונות מתקדמים</a><br><a href="mailto:a033090308@gmail.com" dir="ltr">a033090308@gmail.com</a></div>
     </div>
    </div>
-  </div>
   <section id="panel" hidden>
    <button id="closePanel" class="alt">✕ חזרה לחדר</button>
    <section id="books"><h2>ספרי הגאון ר' מיכל לוצקין שליט"א</h2><div class="soon">עדיין בבנייה</div></section>
@@ -294,53 +310,121 @@ const visible = l => ({ ...l, folders: l.folders.filter(f => !f.path.some(p => H
 function update(l) { lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
 
 const narrow = matchMedia('(max-width:759px)');
-const COLORS = ['#6e1d22', '#1f3560', '#215038', '#5a3216', '#33292a', '#7a5a14'];
+const GEO = {"wide":[{"bay":[[0.60983,0.2509],[0.7909,0.2509],[0.7909,0.36652],[0.60983,0.36652]],"board":[[0.60983,0.37404],[0.7909,0.37404],[0.7909,0.40412],[0.60983,0.40412]]},{"bay":[[0.40947,0.2509],[0.59053,0.2509],[0.59053,0.36652],[0.40947,0.36652]],"board":[[0.40947,0.37404],[0.59053,0.37404],[0.59053,0.40412],[0.40947,0.40412]]},{"bay":[[0.2091,0.2509],[0.39017,0.2509],[0.39017,0.36652],[0.2091,0.36652]],"board":[[0.2091,0.37404],[0.39017,0.37404],[0.39017,0.40412],[0.2091,0.40412]]},{"bay":[[0.60983,0.41258],[0.7909,0.41258],[0.7909,0.5282],[0.60983,0.5282]],"board":[[0.60983,0.53572],[0.7909,0.53572],[0.7909,0.5658],[0.60983,0.5658]]},{"bay":[[0.40947,0.41258],[0.59053,0.41258],[0.59053,0.5282],[0.40947,0.5282]],"board":[[0.40947,0.53572],[0.59053,0.53572],[0.59053,0.5658],[0.40947,0.5658]]},{"bay":[[0.2091,0.41258],[0.39017,0.41258],[0.39017,0.5282],[0.2091,0.5282]],"board":[[0.2091,0.53572],[0.39017,0.53572],[0.39017,0.5658],[0.2091,0.5658]]},{"bay":[[0.60983,0.57426],[0.7909,0.57426],[0.7909,0.68988],[0.60983,0.68988]],"board":[[0.60983,0.6974],[0.7909,0.6974],[0.7909,0.72748],[0.60983,0.72748]]},{"bay":[[0.40947,0.57426],[0.59053,0.57426],[0.59053,0.68988],[0.40947,0.68988]],"board":[[0.40947,0.6974],[0.59053,0.6974],[0.59053,0.72748],[0.40947,0.72748]]},{"bay":[[0.2091,0.57426],[0.39017,0.57426],[0.39017,0.68988],[0.2091,0.68988]],"board":[[0.2091,0.6974],[0.39017,0.6974],[0.39017,0.72748],[0.2091,0.72748]]}],"tall":[{"bay":[[0.04826,0.21112],[0.95174,0.21112],[0.95174,0.2608],[0.04826,0.2608]],"board":[[0.04826,0.26571],[0.95174,0.26571],[0.95174,0.2792],[0.04826,0.2792]]},{"bay":[[0.04826,0.28472],[0.95174,0.28472],[0.95174,0.3344],[0.04826,0.3344]],"board":[[0.04826,0.33931],[0.95174,0.33931],[0.95174,0.3528],[0.04826,0.3528]]},{"bay":[[0.04826,0.35832],[0.95174,0.35832],[0.95174,0.408],[0.04826,0.408]],"board":[[0.04826,0.41291],[0.95174,0.41291],[0.95174,0.4264],[0.04826,0.4264]]},{"bay":[[0.04826,0.43192],[0.95174,0.43192],[0.95174,0.4816],[0.04826,0.4816]],"board":[[0.04826,0.48651],[0.95174,0.48651],[0.95174,0.5],[0.04826,0.5]]},{"bay":[[0.04826,0.50552],[0.95174,0.50552],[0.95174,0.5552],[0.04826,0.5552]],"board":[[0.04826,0.56011],[0.95174,0.56011],[0.95174,0.5736],[0.04826,0.5736]]},{"bay":[[0.04826,0.57912],[0.95174,0.57912],[0.95174,0.6288],[0.04826,0.6288]],"board":[[0.04826,0.63371],[0.95174,0.63371],[0.95174,0.6472],[0.04826,0.6472]]},{"bay":[[0.04826,0.65272],[0.95174,0.65272],[0.95174,0.7024],[0.04826,0.7024]],"board":[[0.04826,0.70731],[0.95174,0.70731],[0.95174,0.7208],[0.04826,0.7208]]},{"bay":[[0.04826,0.72632],[0.95174,0.72632],[0.95174,0.776],[0.04826,0.776]],"board":[[0.04826,0.78091],[0.95174,0.78091],[0.95174,0.7944],[0.04826,0.7944]]}]};
+const SIZE = { wide: [1800, 880], tall: [780, 1500] };
+const COLORS = ['#7c6128', '#1d2c52', '#6e1a1c', '#203c30', '#6d5220', '#3a1f14'];
+const ORDER = ['ברכות','שבת','ערובין','פסחים','ראש השנה','יומא','סוכה','ביצה','תענית','מגילה','מועד קטן','חגיגה','יבמות','כתובות','נדרים','נזיר','סוטה','גיטין','קידושין','בבא קמא','בבא מציעא','בבא בתרא','סנהדרין','מכות','שבועות','עבודה זרה','הוריות','זבחים','מנחות','חולין',
+  'בראשית','שמות','ויקרא','במדבר','דברים'];
+const CALENDAR = ['ראש השנה','יום כיפור','סוכות','חנוכה','פורים','פסח','ספירת העומר',"ל''ג בעומר",'שבועות','תשעה באב','שבת'];
 let rootOpen = false;
-function books(seed) {
-  const box = el('span', '', { className: 'books', ariaHidden: 'true' });
-  for (let g = 0; g < 14; g++) {
-    const k = (seed * 3 + g * 5) % 7, color = COLORS[(seed + g) % COLORS.length];
-    if (k === 2) {
-      const stack = el('u'); stack.style.setProperty('--c', color); stack.style.setProperty('--c2', COLORS[(seed + g + 2) % COLORS.length]); box.append(stack);
-    } else {
-      for (let i = 0; i < 4 + (k % 3); i++) {
-        const b = el('i'); b.style.setProperty('--c', color);
-        b.style.height = 60 + ((g * 7 + seed) % 4) * 8 + '%';
-        box.append(b);
-      }
-    }
-    box.append(el('i', '', { className: 'gap' }));
-  }
-  return box;
-}
-function bay(title, sub, fn, seed) {
-  const b = el(fn ? 'button' : 'div', '', { className: fn ? 'bay' : 'bay decor' });
-  if (fn) { b.type = 'button'; b.onclick = fn; }
-  b.append(books(seed));
-  if (title) { const l = el('span', '', { className: 'label' }); l.append(el('b', title), el('small', sub)); b.append(l); }
-  return b;
-}
 const count = n => n === 1 ? 'שיעור אחד' : n.toLocaleString('he-IL') + ' שיעורים';
-function drawRoom() {
-  const bays = [];
+function categories() {
+  const out = [];
   if (lib) {
-    lib.folders.filter(f => f.path.length === 1).sort((a, b) => a.path[0].localeCompare(b.path[0], 'he'))
-      .forEach((f, i) => bays.push(bay(f.path[0], count(lib.lessons.filter(l => l.path[0] === f.path[0]).length), () => { cur = f.id; render(); }, i)));
+    lib.folders.filter(f => f.path.length === 1).forEach(f => {
+      const name = f.path[0].trim(), open = () => { cur = f.id; render(); };
+      const subs = lib.folders.filter(x => x.path.length === 2 && x.path[0] === f.path[0]);
+      const order = name === 'מועדים' ? CALENDAR : ORDER, rank = x => { const i = order.indexOf(x.path[1].trim()); return i < 0 ? 999 : i; };
+      subs.sort((x, y) => rank(x) - rank(y) || x.path[1].localeCompare(y.path[1], 'he'));
+      const books = subs.map(x => ({ title: x.path[1].trim(), n: lib.lessons.filter(l => l.path[0] === x.path[0] && l.path[1] === x.path[1]).length, fn: () => { cur = x.id; render(); }, w: 1 }));
+      const total = lib.lessons.filter(l => l.path[0] === f.path[0]).length;
+      if (!books.length) books.push({ title: name, n: total, fn: open, w: 2 });
+      else if (lib.lessons.some(l => l.folderId === f.id)) books.unshift({ title: 'כללי', n: lib.lessons.filter(l => l.folderId === f.id).length, fn: open, w: 1 });
+      out.push({ name, open, books, w: books.reduce((t, k) => t + k.w, 0) });
+    });
     const loose = lib.lessons.filter(l => l.folderId === lib.rootId).length;
-    if (loose) bays.push(bay('שיעורים נוספים', count(loose), () => { rootOpen = true; syncPanel(); }, 3));
+    if (loose) { const open = () => { rootOpen = true; syncPanel(); }; out.push({ name: 'שיעורים נוספים', open, books: [{ title: 'שיעורים נוספים', n: loose, fn: open, w: 2 }], w: 2 }); }
   }
-  bays.push(bay('ספרים', 'עדיין בבנייה', () => { location.hash = 'books'; }, 5));
-  const L = $('wallL'), C = $('wallC'), R = $('wallR');
-  L.textContent = C.textContent = R.textContent = '';
-  if (narrow.matches) {
-    bays.forEach((b, i) => { if (i === bays.length - 1 && bays.length % 2) b.classList.add('wide'); C.append(b); });
-    for (let i = 0; i < 5; i++) { R.append(bay('', '', null, i + 2)); L.append(bay('', '', null, i + 4)); }
-  } else {
-    while (bays.length < 9) bays.push(bay('', '', null, bays.length));
-    const per = Math.ceil(bays.length / 3);
-    [R, C, L].forEach((wall, i) => { wall.style.gridTemplateRows = 'repeat(' + per + ',minmax(0,1fr))'; bays.slice(i * per, (i + 1) * per).forEach(b => wall.append(b)); });
+  out.sort((a, b) => b.w - a.w || a.name.localeCompare(b.name, 'he'));
+  const open = () => { location.hash = 'books'; };
+  out.push({ name: 'ספרים', open, books: [{ title: 'ספרים', sub: 'עדיין בבנייה', fn: open, w: 2 }], w: 2 });
+  return out;
+}
+// share the categories between the shelves: large ones get whole shelves, small ones share
+function arrange(cats, total) {
+  for (let cap = 7; ; cap++) {
+    const big = cats.filter(c => c.w >= 5).map(c => ({ c, k: Math.ceil(c.w / cap) })), packs = [];
+    cats.filter(c => c.w < 5).forEach(c => { let p = packs.find(p => p.w + c.w <= cap); if (!p) packs.push(p = { w: 0, list: [] }); p.list.push(c); p.w += c.w; });
+    let used = big.reduce((t, x) => t + x.k, packs.length);
+    if (used > total) continue;
+    while (used < total) {
+      const x = big.filter(x => x.k < 3 && x.c.books.length > x.k).sort((a, b) => b.c.w / b.k - a.c.w / a.k)[0] || big.filter(x => x.c.books.length > x.k).sort((a, b) => b.c.w / b.k - a.c.w / a.k)[0];
+      if (!x) break;
+      x.k++; used++;
+    }
+    const shelves = [];
+    big.forEach(({ c, k }) => { let at = 0; for (let i = 0; i < k; i++) { const n = Math.ceil((c.books.length - at) / (k - i)); shelves.push([{ cat: c, books: c.books.slice(at, at + n) }]); at += n; } });
+    packs.forEach(p => shelves.push(p.list.map(c => ({ cat: c, books: c.books }))));
+    return shelves;
   }
-  if (narrow.matches) { C.style.gridTemplateRows = 'repeat(' + Math.max(1, Math.ceil(bays.length / 2)) + ',minmax(0,1fr))'; L.style.gridTemplateRows = R.style.gridTemplateRows = ''; }
+}
+function place(node, x, y, w, h) { Object.assign(node.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
+function drawRoom() {
+  const mode = narrow.matches ? 'tall' : 'wide', geo = GEO[mode], [W, H] = SIZE[mode];
+  const img = $('sceneImg'), host = $('shelves'), scene = $('scene');
+  if (img.getAttribute('src') !== 'room-' + mode + '.jpg') img.src = 'room-' + mode + '.jpg';
+  const vw = scene.clientWidth, vh = scene.clientHeight;
+  if (!vw || !vh) return;
+  const xs = geo.flatMap(g => g.bay.concat(g.board).map(p => p[0] * W)), ys = geo.flatMap(g => g.bay.concat(g.board).map(p => p[1] * H));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const top = vh * (narrow.matches ? 0.05 : 0.11), bottom = narrow.matches ? 92 : 56;
+  let sx = Math.min((vw - 8) / (x1 - x0), (vh - top - bottom) / (y1 - y0)), sy = sx;
+  if (narrow.matches) { sx = (vw - 10) / (x1 - x0); sy = Math.min((vh - top - bottom) / (y1 - y0), sx * 1.45); sx = Math.min(sx, sy * 1.25); }
+  const ox = vw / 2 - (x0 + x1) / 2 * sx, oy = top + (vh - top - bottom) / 2 - (y0 + y1) / 2 * sy;
+  place(img, ox, oy, W * sx, H * sy);
+  const X = v => ox + v * W * sx, Y = v => oy + v * H * sy;
+  const slots = narrow.matches ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 3, 6, 1, 4, 7, 2, 5, 8];
+  const shelves = arrange(categories(), slots.length);
+  host.textContent = '';
+  shelves.forEach((segments, i) => {
+    const g = geo[slots[i]];
+    if (!g) return;
+    const left = X(g.bay[0][0]), width = X(g.bay[1][0]) - left, up = Y(g.bay[0][1]), height = Y(g.bay[3][1]) - up, base = Y(g.board[3][1]);
+    const row = el('div', '', { className: 'shelfRow' }), names = el('div', '', { className: 'shelfNames' });
+    place(row, left, up, width, height);
+    place(names, left, up + height, width, Math.max(base - up - height, 15));
+    const weight = segments.reduce((t, x) => t + x.books.reduce((a, k) => a + k.w, 0), 0);
+    const unit = (width - 6) / Math.max(weight, 5);
+    segments.forEach((seg, j) => {
+      const w = seg.books.reduce((a, k) => a + k.w, 0);
+      seg.books.forEach((k, m) => {
+        const bw = unit * k.w - 2, bh = height * (0.99 - ((i + j + m) * 7 % 3) * 0.045), flat = bw >= bh * 0.8 || k.sub;
+        const b = el('button', '', { type: 'button', className: 'book' + (flat ? ' flat' : ''), onclick: k.fn, title: k.title + (k.n != null ? ' · ' + count(k.n) : '') });
+        b.setAttribute('aria-label', b.title);
+        b.style.width = bw + 'px'; b.style.height = bh + 'px';
+        b.style.setProperty('--c', COLORS[(i * 3 + j * 2 + (seg.books.length > 3 ? m >> 2 : m)) % COLORS.length]);
+        const longest = Math.max(...k.title.split(' ').map(t => t.length));
+        const two = !flat && k.title.includes(' ') && k.title.length > 6 && bw >= 30;
+        if (two) b.classList.add('two');
+        const fs = flat ? Math.min(bw / (longest * 0.62), bh * 0.24, 19) : two ? Math.min(bw * 0.34, bh * 0.68 / (longest * 0.66), 17) : Math.min(bw * 0.42, bh * 0.7 / (k.title.length * 0.66), 19);
+        b.style.fontSize = Math.max(fs, 8) + 'px';
+        b.append(el('span', k.title));
+        if (k.sub) b.append(el('small', k.sub));
+        row.append(b);
+      });
+      if (j < segments.length - 1) row.append(el('i', '', { className: 'gap' }));
+      const n = el('button', seg.cat.name, { type: 'button', className: 'catName', onclick: seg.cat.open });
+      n.style.flex = w + ' 1 0';
+      n.style.fontSize = Math.max(9, Math.min(17, (base - up - height) * 0.6, unit * w / (seg.cat.name.length * 0.55))) + 'px';
+      names.append(n);
+    });
+    host.append(row, names);
+  });
+}
+new ResizeObserver(() => drawRoom()).observe($('scene'));
+// the room turns with the mouse (or a finger), like looking around
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const cam = $('cam');
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const step = () => {
+    x += (tx - x) * 0.09; y += (ty - y) * 0.09;
+    cam.style.transform = 'perspective(1400px) scale(1.07) translate(' + (-x * 2.2) + '%,' + (-y * 1.2) + '%) rotateY(' + (x * 5) + 'deg) rotateX(' + (-y * 2.5) + 'deg)';
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0;
+  };
+  const aim = (cx, cy) => { tx = Math.max(-1, Math.min(1, cx / innerWidth * 2 - 1)); ty = Math.max(-1, Math.min(1, cy / innerHeight * 2 - 1)); if (!raf) raf = requestAnimationFrame(step); };
+  addEventListener('pointermove', e => { if ($('panel').hidden) aim(e.clientX, e.clientY); });
+  document.documentElement.addEventListener('pointerleave', () => aim(innerWidth / 2, innerHeight / 2));
+  step();
 }
 function syncPanel() {
   if (!$('panel')) return;
