@@ -85,7 +85,11 @@ footer a{color:var(--gold)}
 main.booksOpen>*:not(.tabs){display:none!important}
 main.booksOpen>#books{display:block!important}
 /* donation window */
-#donateBtn{display:block;margin:14px auto 0;font-family:'Frank Ruhl Libre',serif;font-size:1.2rem;font-weight:900;padding:10px 44px}
+#donateBtn{display:block;margin:18px auto 6px;width:min(330px,100%);font-family:'Frank Ruhl Libre',serif;font-size:1.6rem;font-weight:900;padding:14px 20px;border:3px solid #ffe3a3;border-radius:40px;background:linear-gradient(#d0452f,#8e1d14);color:#fff6df;text-shadow:0 2px 3px rgba(0,0,0,.5);box-shadow:0 0 0 3px #5a3214,0 8px 18px rgba(0,0,0,.5);animation:invite 2.2s ease-in-out infinite;transition:transform .15s}
+#donateBtn::before{content:"♥";margin-inline-end:12px;color:#ffe3a3}
+#donateBtn:hover,#donateBtn:focus-visible{transform:scale(1.05);background:linear-gradient(#e2533b,#a3251a)}
+@keyframes invite{0%,100%{box-shadow:0 0 0 3px #5a3214,0 0 6px 2px rgba(255,214,120,.25),0 8px 18px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 3px #5a3214,0 0 24px 10px rgba(255,214,120,.75),0 8px 18px rgba(0,0,0,.5)}}
+@media(prefers-reduced-motion:reduce){#donateBtn{animation:none}}
 #donate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#3b220f;padding:8px;box-sizing:border-box}
 #donate.open{display:flex}
 #donate .top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 8px}
