@@ -728,7 +728,8 @@ function tile(f) {
   return cassette(f.path.at(-1), count(n), open);
 }
 
-const SOURCES = id => ['https://drive.usercontent.google.com/download?export=download&id=' + id, 'https://docs.google.com/uc?export=download&id=' + id];
+const SOURCES = id => [
+  'https://shiurim-audio.machon-shiurim.workers.dev/?id=' + id,'https://drive.usercontent.google.com/download?export=download&id=' + id, 'https://docs.google.com/uc?export=download&id=' + id];
 const DOWNLOAD = id => 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=' + id;
 const clock = t => { if (!isFinite(t)) return '--:--'; t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
 let speed = 1;
