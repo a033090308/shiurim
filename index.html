@@ -380,6 +380,10 @@ html,body{height:100%;overflow:hidden}
 .phone .phSay button{padding:6px 14px;font-size:.92rem;width:auto;margin:0;flex:none}
 @media(max-width:759px){.phTools{margin-top:48px}}
 .telLine{color:#ffe09a;font-size:clamp(.9rem,2.4vh,1.1rem);font-weight:700;text-decoration:none;white-space:nowrap;align-self:center}
+.room .top{position:relative}
+.topCredit{position:absolute;top:6px;left:8px;z-index:5;display:flex;align-items:center;gap:5px;color:#e9d3a4;font-size:.62rem;line-height:1.15;text-align:center;text-decoration:none;opacity:.9}
+.topCredit img{width:26px;height:26px;border-radius:5px;display:block}
+@media(max-width:420px){.topCredit{flex-direction:column;gap:2px;left:5px;font-size:.55rem}.topCredit img{width:22px;height:22px}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -388,6 +392,7 @@ html,body{height:100%;overflow:hidden}
 <body>
 <div class="room">
  <div class="top">
+  <a class="topCredit" href="https://a033090308.github.io/advanced-solutions/" target="_blank" rel="noopener"><img alt="" id="topLogo"><span><bdi>YMG</bdi><br>פתרונות מתקדמים</span></a>
   <h1>מכון השיעורים</h1><div class="rav">של הגאון ר' מיכל לוצקין שליט"א</div>
   <div class="tools">
    <input type="search" id="q" placeholder="חיפוש שיעור או נושא" aria-label="חיפוש שיעור">
@@ -1224,5 +1229,6 @@ document.getElementById('donateClose').onclick = () => history.back();
 addEventListener('popstate', () => showDonate(!!(history.state && history.state.donate)));
 addEventListener('keydown', e => { if (e.key === 'Escape' && donateBox.classList.contains('open')) history.back(); });
 </script>
+<script>(function(){var a=document.querySelector('.credit img'),b=document.getElementById('topLogo');if(a&&b)b.src=a.src})();</script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body></html>
