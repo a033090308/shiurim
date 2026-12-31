@@ -374,6 +374,10 @@ html,body{height:100%;overflow:hidden}
 .phSync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid #c99a55;border-radius:6px}
 .phSync strong,.phSync span{flex:1 0 100%}
 .phone textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid #b8903f;border-radius:6px;background:#f8eed6;color:#2b1a0e;resize:vertical}
+.phSay{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.phSay>:first-child{flex:1 1 220px}
+.phone .phSay input{width:100%;box-sizing:border-box}
+.phone .phSay button{padding:6px 14px;font-size:.92rem;width:auto;margin:0;flex:none}
 @media(max-width:759px){.phTools{margin-top:48px}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
@@ -1068,9 +1072,70 @@ function phoneScreen() {
   sync.append(state, detail, toggle, now);
   const greet = el('textarea', '', { rows: 2, maxLength: 600 });
   const save = act('שמירת הקריינות', () => run(save, 'מעדכן את הקו...', async () => { await call('adminPhoneGreeting', token, greet.value); greetLoaded = false; }), 'alt');
-  c.append(tools, el('h3', 'ניהול קו הטלפון'), call0, sync, field('הודעת הפתיחה שמוקראת בכניסה לקו', greet), save, total, meter, field('כמה להעלות בכל לחיצה', many), field('חיפוש', search), stop, list);
+  c.append(tools, el('h3', 'ניהול קו הטלפון'), call0, sync, field('הודעת הפתיחה שמוקראת בכניסה לקו', greet), save, act('עריכת כל הקריינות', () => sayScreen(data), 'alt'), total, meter, field('כמה להעלות בכל לחיצה', many), field('חיפוש', search), stop, list);
   box.append(c);
   load().catch(e => { total.textContent = 'לא הצלחתי לקרוא את מצב הקו'; fail(e.message); });
+}
+
+/* עריכת כל מה שמוקרא בקו: שמות מדורים, משפטי פתיחה ושמות שיעורים */
+function sayScreen(data) {
+  const box = $('admin'); box.textContent = '';
+  const c = el('div', '', { className: 'card phone' }), list = el('div');
+  const search = el('input', '', { type: 'search', placeholder: 'חיפוש קטגוריה או שיעור' });
+  const said = data.say || { name: {}, head: {}, lesson: {} };
+  const hide = p => p.some(x => x.trim() === 'ניגונים');
+  const all = (Array.isArray(lib.folders) ? lib.folders.map(f => f.path) : Object.values(lib.folders)).concat(lib.lessons.map(l => l.path)).filter(p => p.length && !hide(p));
+  const nodes = new Map();
+  all.forEach(p => { for (let i = 1; i <= p.length; i++) nodes.set(JSON.stringify(p.slice(0, i)), p.slice(0, i)); });
+  const own = p => lib.lessons.filter(l => l.audioId && JSON.stringify(l.path) === JSON.stringify(p));
+  const sub = p => Array.from(nodes.values()).some(q => q.length > p.length && p.every((n, i) => q[i] === n));
+  Array.from(nodes.values()).forEach(p => { if (sub(p) && own(p).length) nodes.set(JSON.stringify(p.concat('שיעורים')), p.concat('שיעורים')); });
+  const rows = Array.from(nodes.values()).sort((a, b) => a.join('/').localeCompare(b.join('/'), 'he', { numeric: true }))
+    .map(p => ({ path: p, title: p.map(x => x.trim()).join(' / '), menu: sub(p), lessons: sub(p) ? [] : own(p[p.length - 1] === 'שיעורים' && !own(p).length ? p.slice(0, -1) : p) }));
+  const open = new Set();
+
+  function editor(label, kind, key, store, id, fallback) {
+    const input = el('input', '', { type: 'text', maxLength: 600, value: store[id] || fallback });
+    const save = btn('שמירה', () => busy(save, 'שומר...', async () => {
+      const value = input.value.trim() === fallback.trim() ? '' : input.value.trim();
+      const r = await call('adminPhoneSay', token, kind, key, value);
+      if (value) store[id] = value; else { delete store[id]; input.value = fallback; }
+      note(r.applied ? 'הקריינות עודכנה' : 'נשמר. הקו יתעדכן בסנכרון הבא');
+    }), 'alt');
+    const line = el('div', '', { className: 'phSay' });
+    line.append(field(label, input), save);
+    return line;
+  }
+
+  function draw() {
+    list.textContent = '';
+    const q = search.value.trim();
+    rows.forEach(r => {
+      const hits = q ? r.lessons.filter(l => l.title.includes(q)) : [];
+      if (q && !r.title.includes(q) && !hits.length) return;
+      const id = JSON.stringify(r.path), row = el('div', '', { className: 'phRow' }), head = el('div', '', { className: 'phHead' });
+      const name = el('div', '', { className: 'phName' });
+      name.append(el('strong', r.title));
+      const show = open.has(id) || hits.length > 0;
+      head.append(name, btn(show ? 'סגירה' : 'עריכה', () => { if (open.has(id)) open.delete(id); else open.add(id); draw(); }, 'alt'));
+      row.append(head);
+      if (show) {
+        const last = r.path[r.path.length - 1].trim();
+        row.append(editor('שם הקטגוריה כפי שמוקרא בתפריט', 'name', r.path, said.name, id, last));
+        if (r.menu) row.append(editor('משפט הפתיחה של התפריט', 'head', r.path, said.head, id, said.name[id] || last));
+        (hits.length ? hits : r.lessons).slice().sort((a, b) => a.title.localeCompare(b.title, 'he', { numeric: true }))
+          .forEach(l => row.append(editor(l.title, 'lesson', l.audioId, said.lesson, l.audioId, l.title)));
+      }
+      list.append(row);
+    });
+    if (!list.children.length) list.append(el('p', 'לא נמצא'));
+  }
+
+  search.oninput = () => { clearTimeout(search.t); search.t = setTimeout(draw, 200); };
+  c.append(el('div', '', { className: 'phTools' }), el('h3', 'עריכת קריינות'), el('p', 'שינוי כאן משפיע רק על מה שמוקרא בקו. השמות באתר נשארים כמו שהם. מחיקת הטקסט ושמירה מחזירות לשם המקורי.'), field('חיפוש', search), list);
+  c.firstChild.append(btn('חזרה לניהול הקו', phoneScreen, 'alt'));
+  box.append(c);
+  draw();
 }
 
 const passInput = () => el('input', '', { type: 'password', autocomplete: 'new-password' });
