@@ -352,6 +352,29 @@ html,body{height:100%;overflow:hidden}
 .lesson.open .play{display:none}
 @media(max-width:759px){.room #panel #title{padding-inline:0 108px;font-size:1.15rem;white-space:normal;text-align:center}.room #panel .lesson.open{padding-inline-start:10px}.room #panel .lesson.open::before{display:none}.keysRow{gap:6px;flex-wrap:nowrap}.room #panel .player button{padding:7px 8px}.room #panel .player button.main{flex:none;width:48px;height:48px;padding:0}}
 @media(prefers-reduced-motion:reduce){.player .reel{animation:none}}
+.dafs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;color:#f3dfae;font-weight:700;margin-bottom:6px;width:100%}
+.room #panel .dafs button{min-width:40px;padding:5px 9px;margin:0}
+.room #panel .dafs button.on{background:#fff6d8;color:#33200f;text-shadow:none;box-shadow:0 0 10px #ffd97a}
+@media(max-width:759px){.room #panel .lesson .bar{flex-wrap:nowrap;gap:5px}.room #panel .lesson .bar button{padding:7px 8px;font-size:.85rem;white-space:nowrap}}
+.hallTitle .resume{display:inline-block;vertical-align:middle;margin-inline-start:12px;max-width:min(70vw,460px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 .85rem inherit;font-family:inherit;padding:5px 14px;border-radius:30px;cursor:pointer}
+@media(max-width:759px){.hallTitle .resume{display:block;margin:4px auto 0;max-width:90vw}}
+
+.phone{max-width:760px;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+.phTools{display:flex;justify-content:space-between;gap:8px}
+.phCall{font-weight:700;color:var(--ink);align-self:flex-start}
+.phSum{margin:0;font-weight:700;font-size:1.1rem}
+.phone progress{width:100%;height:10px;accent-color:#8a5429}
+.phRow{border-top:1px solid #c99a55;padding:10px 0;display:flex;flex-direction:column;gap:6px}
+.phHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.phName{flex:1 1 200px;display:flex;flex-direction:column;text-align:start}
+.phName span{font-size:.9rem;color:var(--soft)}
+.phLesson{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:rgba(138,84,41,.09);border-radius:6px}
+.phone .phHead button,.phone .phLesson button{padding:6px 14px;font-size:.92rem;width:auto;margin:0;flex:none}
+.phone [hidden]{display:none}
+.phSync{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid #c99a55;border-radius:6px}
+.phSync strong,.phSync span{flex:1 0 100%}
+.phone textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid #b8903f;border-radius:6px;background:#f8eed6;color:#2b1a0e;resize:vertical}
+@media(max-width:759px){.phTools{margin-top:48px}}
 </style><title>מכון השיעורים</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3b220f">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
@@ -419,7 +442,7 @@ function folderSelect(selected) {
 }
 const HIDDEN = ['ניגונים'];
 const visible = l => ({ ...l, folders: l.folders.filter(f => !f.path.some(p => HIDDEN.includes(p.trim()))), lessons: l.lessons.filter(x => !x.path.some(p => HIDDEN.includes(p.trim()))) });
-function update(l) { if (token) keep(l); lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); }
+function update(l) { if (token) keep(l); lib = visible(l); if (!lib.folders.some(f => f.id === cur)) cur = lib.rootId; render(); say(); openShared(); }
 
 const narrow = matchMedia('(max-width:759px)');
 const GEO = {"w":520,"h":1145,"slots":[{"bay":[[0.1091,0.1542],[0.8909,0.1542],[0.8909,0.2878],[0.1091,0.2878]],"board":[[0.1091,0.3003],[0.8909,0.3003],[0.8909,0.3286],[0.1091,0.3286]]},{"bay":[[0.1091,0.3428],[0.8909,0.3428],[0.8909,0.4763],[0.1091,0.4763]],"board":[[0.1091,0.4889],[0.8909,0.4889],[0.8909,0.5171],[0.1091,0.5171]]},{"bay":[[0.1091,0.5313],[0.8909,0.5313],[0.8909,0.6648],[0.1091,0.6648]],"board":[[0.1091,0.6774],[0.8909,0.6774],[0.8909,0.7057],[0.1091,0.7057]]},{"bay":[[0.1091,0.7198],[0.8909,0.7198],[0.8909,0.8533],[0.1091,0.8533]],"board":[[0.1091,0.8659],[0.8909,0.8659],[0.8909,0.8942],[0.1091,0.8942]]}]};
@@ -684,6 +707,7 @@ addEventListener('popstate', () => {
 });
 function syncPanel() {
   if (!$('panel')) return;
+  showLast();
   const admin = $('admin').childElementCount > 0, books = location.hash === '#books';
   const open = books || admin || rootOpen || $('q').value.trim() !== '' || (lib ? cur !== lib.rootId : $('list').childElementCount > 0);
   $('panel').hidden = !open;
@@ -711,10 +735,11 @@ function render() {
   path.forEach((name, i) => crumbs.append(btn(name, () => {
     const p = path.slice(0, i + 1).join('/'); cur = lib.folders.find(f => f.path.join('/') === p).id; render(); }, 'alt')));
   drawRoom();
-  if (!q && path.length) lib.folders.filter(f => f.path.length === path.length + 1 && f.path.slice(0, -1).join('/') === path.join('/'))
+  const picked = q ? null : dafBar(list, path);
+  if (!q && path.length && !picked) lib.folders.filter(f => f.path.length === path.length + 1 && f.path.slice(0, -1).join('/') === path.join('/'))
     .sort((a, b) => a.path.at(-1).localeCompare(b.path.at(-1), 'he'))
     .forEach(f => list.append(tile(f)));
-  const found = lib.lessons.filter(l => q ? matches(l, q) : l.folderId === cur)
+  const found = picked || lib.lessons.filter(l => q ? matches(l, q) : l.folderId === cur)
     .sort((a, b) => a.title.localeCompare(b.title, 'he', { numeric: true }));
   found.slice(0, 200).forEach(l => list.append(card(l)));
   if (q && !found.length) list.append(el('p', 'לא נמצאו שיעורים. נסו מילה אחרת.'));
@@ -767,12 +792,12 @@ function play(c, body, l) {
   audio.oncanplay = () => { if (audio.paused) { state.textContent = ''; toggle.textContent = '►'; } };
   audio.onwaiting = () => { state.textContent = 'טוען...'; box.classList.remove('spinning'); };
   audio.onpause = () => spin(false);
-  audio.onended = () => { spin(false); try { localStorage.removeItem(place); } catch (e) {} };
+  audio.onended = () => { spin(false); try { localStorage.removeItem('machon-last'); localStorage.removeItem(place); } catch (e) {} };
   let saved = 0;
   audio.ontimeupdate = () => {
     now.textContent = clock(audio.currentTime);
     if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
-    if (Math.abs(audio.currentTime - saved) > 5) { saved = audio.currentTime; try { localStorage.setItem(place, Math.floor(saved)); } catch (e) {} }
+    if (Math.abs(audio.currentTime - saved) > 5) { saved = audio.currentTime; try { localStorage.setItem(place, Math.floor(saved)); localStorage.setItem('machon-last', JSON.stringify({ id: l.audioId, t: Math.floor(saved) })); } catch (e) {} }
   };
   seek.oninput = () => { seeking = true; if (audio.duration) now.textContent = clock(seek.value / 1000 * audio.duration); };
   seek.onchange = () => { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; seeking = false; };
@@ -782,13 +807,73 @@ function play(c, body, l) {
     // Drive refused to stream the file to us: its own player still works
     box.remove(); body.append(el('iframe', '', { src: 'https://drive.google.com/file/d/' + l.audioId + '/preview', title: l.title }));
   };
+  try { localStorage.setItem('machon-last', JSON.stringify({ id: l.audioId, t: resume })); } catch (e) {}
   start();
   c.scrollIntoView({ block: 'nearest' });
 }
+// ---- daf: titles end with "יז א" / "כ א-ב"
+const gem = w => [...w].reduce((n, c) => n + ({א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ל:30,מ:40,נ:50,ס:60,ע:70,פ:80,צ:90,ק:100}[c] || 0), 0);
+function dafOf(title) {
+  const m = title.match(/(?:^|[\s,.])([א-ת]{1,3})['׳]?\s+([אב])(?:-[אב])?['׳]?\s*$/);
+  if (!m || !/^(?=.)ק?(טו|טז|[יכלמנסעפצ]?[א-ט]?)$/.test(m[1])) return null;
+  return { daf: m[1], n: gem(m[1]), side: m[2] };
+}
+let dafPick = null, dafAt = '';
+// buttons for every daf of a masechet; returns the lessons of the chosen one
+function dafBar(list, path) {
+  if (dafAt !== cur) { dafAt = cur; dafPick = null; }
+  if (path.length < 2 || !/גמרא/.test(path[0])) return null;
+  const p = path.join('/') + '/', all = lib.lessons.filter(l => (l.path.join('/') + '/').startsWith(p))
+    .map(l => ({ l, d: dafOf(l.title) })).filter(x => x.d);
+  if (all.length < 4) return null;
+  const dafs = [...new Map(all.map(x => [x.d.n, x.d.daf]))].sort((a, b) => a[0] - b[0]);
+  const box = el('div', '', { className: 'dafs' });
+  box.append(el('span', 'חיפוש לפי דף:'));
+  dafs.forEach(([n, name]) => box.append(btn(name, () => { dafPick = dafPick === n ? null : n; render(); }, dafPick === n ? 'on' : '')));
+  list.append(box);
+  return dafPick === null ? null : all.filter(x => x.d.n === dafPick).sort((a, b) => a.d.side.localeCompare(b.d.side)).map(x => x.l);
+}
+// ---- a link to one lesson
+const linkTo = l => location.origin + location.pathname + '#l=' + l.audioId;
+async function share(l, button) {
+  const url = linkTo(l);
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({ title: l.title, url }).catch(() => {});
+  try { await navigator.clipboard.writeText(url); button.textContent = 'הקישור הועתק'; setTimeout(() => { button.textContent = 'שיתוף'; }, 2000); }
+  catch (e) { prompt('הקישור לשיעור:', url); }
+}
+function openLesson(l) {
+  if (!l) return;
+  $('q').value = ''; cur = l.folderId; dafPick = null; dafAt = cur; render();
+  let row = [...$('list').querySelectorAll('.lesson')].find(c => c.dataset.id === l.audioId);
+  if (!row) $('list').prepend(row = card(l));
+  row.querySelector('.play').click(); row.scrollIntoView({ block: 'nearest' }); syncPanel();
+}
+let openedLink = '';
+function openShared() {
+  const id = location.hash.startsWith('#l=') && location.hash.slice(3);
+  if (!id || id === openedLink || !lib) return;
+  const l = lib.lessons.find(x => x.audioId === id);
+  if (l) { openedLink = id; openLesson(l); }
+}
+// ---- continue listening
+const lastHeard = () => { try { return JSON.parse(localStorage.getItem('machon-last')); } catch (e) { return null; } };
+function showLast() {
+  const title = document.querySelector('.hallTitle');
+  if (!title || !lib) return;
+  const last = lastHeard(), l = last && lib.lessons.find(x => x.audioId === last.id);
+  let b = title.querySelector('.resume');
+  if (!l) { if (b) b.remove(); return; }
+  if (!b) title.append(b = btn('', () => {}, 'resume'));
+  const text = '► המשך להאזין: ' + l.title + (last.t > 5 ? ' · ' + clock(last.t) : '');
+  if (b.textContent !== text) b.textContent = text;
+  b.onclick = () => openLesson(l);
+}
 function card(l) {
   const c = el('div', '', { className: 'row lesson' }), body = el('div'), bar = el('div', '', { className: 'bar' });
+  c.dataset.id = l.audioId;
   c.append(el('b', l.title), el('small', l.path.join(' / ')), bar, body);
   bar.append(btn('להאזנה', () => play(c, body, l), 'play'), btn('⬇ הורדה', () => window.open(DOWNLOAD(l.audioId), '_blank', 'noopener'), 'dl'));
+  const sh = btn('שיתוף', () => share(l, sh), 'share'); bar.append(sh);
   if (token) adminTools(l, bar, body);
   return c;
 }
@@ -849,15 +934,143 @@ function adminPanel() {
       }
       const ext = (a.name.match(/\.[^.]+$/) || ['.mp3'])[0];
       const name = title.value.trim() || a.name.replace(/\.[^.]+$/, '');
-      await upload(target, a, name + ext);
-      cur = target; update(await call('getLibrary')); adminPanel();
-      say('השיעור הועלה'); setTimeout(say, 5000);
+      const key = await upload(target, a, name + ext);
+      cur = target; update(await call('getLibrary'));
+      let phone = true;
+      if (key) { say('מעלה גם לקו הטלפון...'); try { await call('adminPhoneSend', token, key); } catch (e) { phone = false; } }
+      adminPanel();
+      note(phone ? 'השיעור הועלה לאתר ולקו' : 'השיעור הועלה לאתר, אך לא לקו. אפשר לנסות שוב במסך ניהול הקו');
     } finally { go.disabled = false; uploading = false; }
   });
   c.append(el('h3', 'העלאת שיעור'), field('מדור', folder), field('מדור חדש, לא חובה (נפתח בתוך המדור שנבחר למעלה)', sub),
     field('שם השיעור', title), field('קובץ השמע', audio), go,
     btn('רענון מהדרייב', e => busy(e.currentTarget, 'סורק את התיקיות...', async () => { update(await call('adminRefresh', token)); adminPanel(); note('הרשימה עודכנה'); }), 'alt'));
-  box.append(c, passwordCard(), btn('יציאה מניהול', () => { token = ''; closePanel(); }));
+  box.append(c, phoneCard(), passwordCard(), btn('יציאה מניהול', () => { token = ''; closePanel(); }));
+}
+
+function phoneCard() {
+  const c = el('div', '', { className: 'card form' });
+  c.append(el('h3', 'קו הטלפון'), el('p', 'העלאה והסרה של שיעורים בקו, ומעקב אחרי מה שכבר נמצא בו.'), btn('ניהול הקו', phoneScreen));
+  return c;
+}
+
+const PHONE = '0772267851';
+const keysText = path => path.replace('ivr2:', '').split('/').filter(Boolean).join(' ואז ');
+
+function phoneScreen() {
+  const box = $('admin'); box.textContent = '';
+  const c = el('div', '', { className: 'card phone' });
+  const total = el('p', 'טוען את מצב הקו...', { className: 'phSum' }), meter = el('progress', '', { max: 1, value: 0 });
+  const many = el('select'), search = el('input', '', { type: 'search', placeholder: 'חיפוש מדור' }), list = el('div');
+  [['1', 'שיעור אחד'], ['3', '3 שיעורים'], ['10', '10 שיעורים'], ['0', 'כל הנותרים']].forEach(o => many.add(new Option(o[1], o[0], false, o[0] === '3')));
+  let data = { sent: {}, ext: {} }, running = false, stopping = false;
+  const stop = btn('עצירה אחרי השיעור הנוכחי', () => { stopping = true; stop.disabled = true; }, 'alt');
+  stop.hidden = true;
+  const open = new Set();
+  const load = async () => { data = await call('adminPhoneOverview', token); draw(); };
+  const lock = on => { running = on; uploading = on; c.querySelectorAll('button.act').forEach(b => { b.disabled = on; }); };
+
+  async function send(lessons) {
+    if (running || !lessons.length) return;
+    if (lessons.length > 10 && !confirm('להעלות ' + lessons.length + ' שיעורים? זה יכול להימשך זמן רב, ויש להשאיר את הדף פתוח.')) return;
+    lock(true); stopping = false; stop.disabled = false; stop.hidden = lessons.length < 2;
+    let done = 0, error = '';
+    try {
+      for (const l of lessons) {
+        if (stopping || !c.isConnected) break;
+        say('מעלה לקו ' + (done + 1) + ' מתוך ' + lessons.length + ': ' + l.title);
+        await call('adminPhoneSend', token, l.key); done++;
+      }
+    } catch (e) { error = e.message; }
+    stop.hidden = true;
+    try { await load(); } catch (e) { error = error || e.message; }
+    lock(false);
+    if (error) fail('הועלו ' + done + ' שיעורים. ' + error); else note('הועלו לקו ' + done + ' שיעורים');
+  }
+
+  async function remove(l) {
+    if (running || !confirm('להסיר מהקו את "' + l.title + '"? השיעור יישאר באתר.')) return;
+    lock(true); say('מסיר מהקו...');
+    let error = '';
+    try { await call('adminPhoneRemove', token, l.key); await load(); } catch (e) { error = e.message; }
+    lock(false);
+    if (error) fail(error); else note('השיעור הוסר מהקו');
+  }
+
+  const act = (text, fn, cls) => { const b = btn(text, fn, 'act ' + (cls || '')); b.disabled = running; return b; };
+
+  function draw() {
+    drawSync();
+    const groups = new Map();
+    lib.lessons.filter(l => l.audioId).forEach(l => {
+      const name = l.path.join(' / ') || 'ראשי';
+      if (!groups.has(name)) groups.set(name, { name, path: l.path, lessons: [] });
+      groups.get(name).lessons.push(l);
+    });
+    const all = Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    let sum = 0, on = 0;
+    all.forEach(g => {
+      g.lessons.sort((a, b) => a.title.localeCompare(b.title, 'he', { numeric: true }));
+      g.on = g.lessons.filter(l => data.sent[l.audioId]).length;
+      sum += g.lessons.length; on += g.on;
+    });
+    total.textContent = on + ' מתוך ' + sum + ' שיעורים נמצאים בקו';
+    meter.max = sum || 1; meter.value = on;
+    list.textContent = '';
+    const q = search.value.trim();
+    all.filter(g => !q || g.name.includes(q)).forEach(g => {
+      const row = el('div', '', { className: 'phRow' }), head = el('div', '', { className: 'phHead' });
+      const ext = data.ext[JSON.stringify(g.path.concat('שיעורים'))] || data.ext[JSON.stringify(g.path)];
+      const name = el('div', '', { className: 'phName' });
+      name.append(el('strong', g.name), el('span', g.on + ' מתוך ' + g.lessons.length + ' בקו' + (g.on && ext ? ' · להאזנה הקישו ' + keysText(ext) : '')));
+      const bar = el('progress', '', { max: g.lessons.length, value: g.on });
+      const waiting = g.lessons.filter(l => !data.sent[l.audioId]);
+      const up = act('העלאה', () => send(Number(many.value) ? waiting.slice(0, Number(many.value)) : waiting));
+      if (!waiting.length) { up.textContent = 'הכל בקו'; up.classList.remove('act'); up.disabled = true; }
+      const see = btn(open.has(g.name) ? 'סגירה' : 'שיעורים', () => { if (open.has(g.name)) open.delete(g.name); else open.add(g.name); draw(); }, 'alt');
+      head.append(name, up, see); row.append(head, bar);
+      if (open.has(g.name)) g.lessons.forEach(l => {
+        const line = el('div', '', { className: 'phLesson' }), at = data.sent[l.audioId];
+        line.append(el('span', (at ? '✓ ' : '') + l.title), at ? act('הסרה מהקו', () => remove(l), 'alt') : act('העלאה לקו', () => send([l])));
+        row.append(line);
+      });
+      list.append(row);
+    });
+    if (!list.children.length) list.append(el('p', 'לא נמצא מדור בשם הזה'));
+  }
+
+  search.oninput = draw;
+  let greetLoaded = false;
+  async function run(button, text, work) {
+    if (running) return;
+    lock(true); say(text);
+    let error = '';
+    try { await work(); await load(); } catch (e) { error = e.message; }
+    lock(false);
+    if (error) fail(error); else note('בוצע');
+  }
+  function drawSync() {
+    state.textContent = 'סנכרון אוטומטי: ' + (data.auto ? 'פעיל' : 'כבוי');
+    const last = data.last;
+    detail.textContent = (data.auto ? 'כל 10 דקות הקו מתעדכן לפי השיעורים שבאתר. ' : '') +
+      (last ? 'סנכרון אחרון ' + last.time + ': נוספו ' + last.added + ', הוסרו ' + last.removed + (last.error ? '. תקלה: ' + last.error : '') : 'עדיין לא בוצע סנכרון');
+    toggle.textContent = data.auto ? 'כיבוי הסנכרון' : 'הפעלת הסנכרון';
+    if (!greetLoaded && data.greeting) { greet.value = data.greeting; greetLoaded = true; }
+  }
+  const call0 = el('a', 'להאזנה ובדיקה: ' + PHONE, { href: 'tel:' + PHONE, className: 'phCall' });
+  const tools = el('div', '', { className: 'phTools' });
+  const fresh = act('רענון', e => busy(e.currentTarget, 'בודק...', async () => { await load(); say(); }), 'alt');
+  tools.append(btn('חזרה לניהול', () => { if (!running || confirm('ההעלאה תיעצר אחרי השיעור הנוכחי. לחזור?')) { stopping = true; adminPanel(); } }, 'alt'), fresh);
+  const sync = el('div', '', { className: 'phSync' });
+  const state = el('strong', 'סנכרון אוטומטי'), detail = el('span', 'טוען...');
+  const toggle = act('...', () => run(toggle, 'שומר...', async () => { await call('adminPhoneAuto', token, !data.auto); }), 'alt');
+  const now = act('סנכרון עכשיו', () => run(now, 'מסנכרן, זה יכול להימשך כמה דקות...', async () => { await call('adminPhoneSync', token); }));
+  sync.append(state, detail, toggle, now);
+  const greet = el('textarea', '', { rows: 2, maxLength: 600 });
+  const save = act('שמירת הקריינות', () => run(save, 'מעדכן את הקו...', async () => { await call('adminPhoneGreeting', token, greet.value); greetLoaded = false; }), 'alt');
+  c.append(tools, el('h3', 'ניהול קו הטלפון'), call0, sync, field('הודעת הפתיחה שמוקראת בכניסה לקו', greet), save, total, meter, field('כמה להעלות בכל לחיצה', many), field('חיפוש', search), stop, list);
+  box.append(c);
+  load().catch(e => { total.textContent = 'לא הצלחתי לקרוא את מצב הקו'; fail(e.message); });
 }
 
 const passInput = () => el('input', '', { type: 'password', autocomplete: 'new-password' });
@@ -927,7 +1140,7 @@ load();
 new MutationObserver(syncPanel).observe($('admin'), { childList: true });
 new MutationObserver(syncPanel).observe($('list'), { childList: true });
 $('closePanel').onclick = closePanel;
-addEventListener('hashchange', syncPanel);
+addEventListener('hashchange', () => { if (!location.hash.startsWith('#l=')) openedLink = ''; syncPanel(); openShared(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('donate').classList.contains('open')) closePanel(); });
 narrow.addEventListener('change', drawRoom);
 drawRoom();
