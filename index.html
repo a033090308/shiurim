@@ -771,8 +771,9 @@ const PACKED = new Set('17HjOw8m 1MdtSoDN 1R73hFuz 1TF7_uoZ 1VxgIHgC 1ZKSfSR- 1h
 const EMPTY = ['1jPdlM3paJpX7uKL3772xqCtMJbyL6sif', '1tlqPIGfwroRRzRvrSJPYA2QYntKw_H2q', '1dOjhtCAqZ4q8kVdSvVioj0NTkD8aQRAI'];
 async function unpacker() {   // is the service worker ready to open such files?
   if (!('serviceWorker' in navigator)) return false;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 30; i++) {
     if (navigator.serviceWorker.controller) try { if (await (await fetch('pcm/ping')).text() === 'ready') return true; } catch (e) {}
+    if (i > 6 && !await navigator.serviceWorker.getRegistration().catch(() => null)) return false;
     await pause(400);
   }
   return false;

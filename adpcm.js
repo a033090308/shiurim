@@ -49,7 +49,7 @@
     d.setUint32(24, f.rate, true); d.setUint32(28, f.rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, 'data'); d.setUint32(40, f.total - 44, true);
     return new Uint8Array(d.buffer);
   }
-  const known = new Map();
+  const known = new Map(), PIECE = 2000000;
   function info(id) {
     if (!known.has(id)) {
       const job = (async () => {
@@ -99,11 +99,15 @@
     let f;
     try { f = await info(id); } catch (e) { return new Response('source', { status: 502 }); }
     if (!f) return new Response('not adpcm', { status: 415 });
-    const m = /^bytes=(\d+)-(\d*)$/.exec(range || ''), from = m ? Number(m[1]) : 0, to = Math.min(f.total - 1, m && m[2] ? Number(m[2]) : Infinity);
+    const m = /^bytes=(\d+)-(\d*)$/.exec(range || ''), from = m ? Number(m[1]) : 0;
+    // an open request gets a finished piece of about 20 seconds and the player asks for the next: a long stream dies when the browser puts the worker to sleep
+    const piece = m && !m[2], to = Math.min(f.total - 1, piece ? from + PIECE - 1 : m && m[2] ? Number(m[2]) : Infinity);
     if (from > to) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + f.total } });
     const headers = { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1), 'Cache-Control': 'no-store' };
     if (m) headers['Content-Range'] = 'bytes ' + from + '-' + to + '/' + f.total;
-    return new Response(open(id, f, from, to), { status: m ? 206 : 200, headers });
+    let body = open(id, f, from, to);
+    if (piece) try { body = await new Response(body).arrayBuffer(); } catch (e) { return new Response('source', { status: 502 }); }
+    return new Response(body, { status: m ? 206 : 200, headers });
   }
   // for browsers without a service worker: the whole lesson at once
   async function whole(id, progress) {
