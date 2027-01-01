@@ -95,9 +95,13 @@
       cancel() { stop.abort(); }
     });
   }
+  // the Drive sometimes refuses one request: ask again before the listener notices
+  async function again(work) {
+    for (let i = 0; ; i++) try { return await work(); } catch (e) { if (i === 3) throw e; await new Promise(ok => setTimeout(ok, 500 * (i + 1))); }
+  }
   async function respond(id, range) {
     let f;
-    try { f = await info(id); } catch (e) { return new Response('source', { status: 502 }); }
+    try { f = await again(() => info(id)); } catch (e) { return new Response('source', { status: 502 }); }
     if (!f) return new Response('not adpcm', { status: 415 });
     const m = /^bytes=(\d+)-(\d*)$/.exec(range || ''), from = m ? Number(m[1]) : 0;
     // an open request gets a finished piece of about 20 seconds and the player asks for the next: a long stream dies when the browser puts the worker to sleep
@@ -105,8 +109,9 @@
     if (from > to) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + f.total } });
     const headers = { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1), 'Cache-Control': 'no-store' };
     if (m) headers['Content-Range'] = 'bytes ' + from + '-' + to + '/' + f.total;
-    let body = open(id, f, from, to);
-    if (piece) try { body = await new Response(body).arrayBuffer(); } catch (e) { return new Response('source', { status: 502 }); }
+    let body;
+    if (!piece) body = open(id, f, from, to);
+    else try { body = await again(() => new Response(open(id, f, from, to)).arrayBuffer()); } catch (e) { return new Response('source', { status: 502 }); }
     return new Response(body, { status: m ? 206 : 200, headers });
   }
   // for browsers without a service worker: the whole lesson at once
