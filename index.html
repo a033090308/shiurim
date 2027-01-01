@@ -764,14 +764,39 @@ function tile(f) {
   return cassette(f.path.at(-1), count(n), open);
 }
 
-const SOURCES = id => [
-  'https://shiurim-audio.machon-shiurim.workers.dev/?id=' + id,'https://drive.usercontent.google.com/download?export=download&id=' + id, 'https://docs.google.com/uc?export=download&id=' + id];
+const SOURCE = id => 'https://shiurim-audio.machon-shiurim.workers.dev/?id=' + id;
+// old recorder files that no browser plays as they are: adpcm.js opens them while they play. New ones are recognised when they fail
+const PACKED = new Set('17HjOw8m 1MdtSoDN 1R73hFuz 1TF7_uoZ 1VxgIHgC 1ZKSfSR- 1h2EjDMb 1QtON5uu 1c-HmVEm 1Nj1OjNG 10FVjLXa 1_N6Xw7A 1lfgug4K 1eTTQanZ 16c1RGg6 1zYSZQ1n 1nhem4hx 1KfHzD0s 1lMCK1um 1bkTDIDH 1mjiuusY 1ojErdU1 1rpxvCDY 1vf6t1Qm 1wY3VjBe 1T145WHL 18o90Asl 1xOhTExe 13MhdISA 1cPMiQIs 1makDqs9 17NOmtwR 1Q0TnwoC 1K8G1yaN 1CKq5S69 1cKW3uDL 1W6B5jw7 1hdMHlpp 1zgkqvm- 1DyNcTia 1pHmgQX7 14f1aN7m 11RrXQsG 1WPIQ5WD 1LiZkb55 12Q48r-r 1UAoDMyt 1dpNvDts 1H6W-B-U 1Hsvp7fP 1GW3o1Ve 1ZuHXkrM 19_7cGU8 1wKklL3B 1o7OY-Fv 1nUHXZ8k 11asaGOj 1f8zPKtl 1U-SE5W6 10IN7pKK 1pvyeeTy 1jUSrgu0 1CpQ8FwX 1QfcY1jd'.split(' '));
+// these files are empty in the Drive itself
+const EMPTY = ['1jPdlM3paJpX7uKL3772xqCtMJbyL6sif', '1tlqPIGfwroRRzRvrSJPYA2QYntKw_H2q', '1dOjhtCAqZ4q8kVdSvVioj0NTkD8aQRAI'];
+async function unpacker() {   // is the service worker ready to open such files?
+  if (!('serviceWorker' in navigator)) return false;
+  for (let i = 0; i < 8; i++) {
+    if (navigator.serviceWorker.controller) try { if (await (await fetch('pcm/ping')).text() === 'ready') return true; } catch (e) {}
+    await pause(400);
+  }
+  return false;
+}
+// why did it fail: 'packed', 'empty' or 'net'
+async function diagnose(id) {
+  try {
+    const r = await fetch(SOURCE(id), { headers: { Range: 'bytes=0-65535' } });
+    if (!r.ok) return 'net';
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (b[0] === 82 && b[1] === 73 && b[20] === 17 && b[21] === 0) return 'packed';
+    return b.every(x => !x) ? 'empty' : 'net';
+  } catch (e) { return 'net'; }
+}
 const DOWNLOAD = id => 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=' + id;
 const clock = t => { if (!isFinite(t)) return '--:--'; t = Math.floor(t); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x; };
 let speed = 1;
 function stopPlayers() {
-  document.querySelectorAll('#list audio').forEach(a => a.pause());
-  document.querySelectorAll('#list .player, #list .lesson iframe').forEach(f => f.remove());
+  document.querySelectorAll('#list audio').forEach(a => {
+    a.ontimeupdate = a.onerror = null; a.pause();
+    if (a.src.startsWith('blob:')) URL.revokeObjectURL(a.src);
+    a.removeAttribute('src'); a.load();   // stop fetching
+  });
+  document.querySelectorAll('#list .player').forEach(f => f.remove());
   document.querySelectorAll('#list .lesson.open').forEach(x => x.classList.remove('open'));
 }
 function play(c, body, l) {
@@ -793,32 +818,51 @@ function play(c, body, l) {
   back.setAttribute('aria-label', '15 שניות אחורה'); fwd.setAttribute('aria-label', '15 שניות קדימה');
   keys.append(back, toggle, fwd, rate);
   box.append(tape, state, times, keys, audio); body.append(box);
-  const sources = SOURCES(l.audioId); let at = 0, seeking = false, resume = 0;
+  let tries = 0, packed = PACKED.has(l.audioId.slice(0, 8)), seeking = false, resume = 0;
   const place = 'machon-at-' + l.audioId;   // where this listener stopped
   try { resume = Number(localStorage.getItem(place)) || 0; } catch (e) {}
-  const start = () => { audio.src = sources[at]; audio.playbackRate = speed; audio.play().catch(() => { toggle.textContent = '►'; }); };
+  const go = src => { if (!box.isConnected) return; audio.src = src; audio.playbackRate = speed; audio.play().catch(() => { toggle.textContent = '►'; }); };
+  const start = async () => {
+    if (EMPTY.includes(l.audioId)) return stuck('הקובץ של השיעור הזה ריק, ולכן אין מה להשמיע.');
+    if (!packed) return go(SOURCE(l.audioId) + (tries ? '&r=' + tries : ''));
+    if (await unpacker()) return go('pcm/' + l.audioId + '.wav' + (tries ? '?r=' + tries : ''));
+    try {
+      if (!self.ADPCM) await new Promise((ok, no) => document.head.append(el('script', '', { src: 'adpcm.js', onload: ok, onerror: no })));
+      const url = URL.createObjectURL(await ADPCM.whole(l.audioId, p => { state.textContent = 'מכין את השיעור... ' + Math.round(p * 100) + '%'; }));
+      if (box.isConnected) go(url); else URL.revokeObjectURL(url);
+    } catch (e) { failed(); }
+  };
+  const stuck = (text, again) => {
+    spin(false); state.textContent = text;
+    if (again) state.append(' ', btn('ניסיון נוסף', () => { tries = 1; state.textContent = 'טוען את השיעור...'; start(); }));
+  };
+  const failed = async () => {
+    if (!box.isConnected) return;
+    resume = audio.currentTime || resume; box.classList.remove('spinning'); state.textContent = 'טוען את השיעור...';
+    const why = await diagnose(l.audioId);
+    if (!box.isConnected) return;
+    if (why === 'empty') return stuck('הקובץ של השיעור הזה ריק, ולכן אין מה להשמיע.');
+    if (why === 'packed' && !packed) { packed = true; return start(); }
+    if (++tries > 3) return stuck('השיעור לא נטען. בדקו את החיבור לאינטרנט.', true);
+    await pause(tries * 1200); if (box.isConnected) start();
+  };
   const spin = on => { box.classList.toggle('spinning', on); toggle.textContent = on ? '❚❚' : '►'; };
   audio.onloadedmetadata = () => { all.textContent = clock(audio.duration); audio.playbackRate = speed; if (resume > 5 && resume < audio.duration - 15) audio.currentTime = resume; };
   audio.onplaying = () => { state.textContent = ''; spin(true); };
   audio.oncanplay = () => { if (audio.paused) { state.textContent = ''; toggle.textContent = '►'; } };
   audio.onwaiting = () => { state.textContent = 'טוען...'; box.classList.remove('spinning'); };
   audio.onpause = () => spin(false);
-  audio.onended = () => { spin(false); try { localStorage.removeItem('machon-last'); localStorage.removeItem(place); } catch (e) {} };
+  audio.onended = () => { spin(false); try { if (token) localStorage.removeItem(LAST); localStorage.removeItem(place); } catch (e) {} };
   let saved = 0;
   audio.ontimeupdate = () => {
     now.textContent = clock(audio.currentTime);
     if (!seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
-    if (Math.abs(audio.currentTime - saved) > 5) { saved = audio.currentTime; try { localStorage.setItem(place, Math.floor(saved)); localStorage.setItem('machon-last', JSON.stringify({ id: l.audioId, t: Math.floor(saved) })); } catch (e) {} }
+    if (Math.abs(audio.currentTime - saved) > 5) { saved = audio.currentTime; tries = 0; try { localStorage.setItem(place, Math.floor(saved)); } catch (e) {} keepLast(l, Math.floor(saved)); }
   };
   seek.oninput = () => { seeking = true; if (audio.duration) now.textContent = clock(seek.value / 1000 * audio.duration); };
   seek.onchange = () => { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; seeking = false; };
-  audio.onerror = () => {
-    if (!box.isConnected) return;
-    if (++at < sources.length) return start();
-    // Drive refused to stream the file to us: its own player still works
-    box.remove(); body.append(el('iframe', '', { src: 'https://drive.google.com/file/d/' + l.audioId + '/preview', title: l.title }));
-  };
-  try { localStorage.setItem('machon-last', JSON.stringify({ id: l.audioId, t: resume })); } catch (e) {}
+  audio.onerror = failed;
+  keepLast(l, resume);
   start();
   c.scrollIntoView({ block: 'nearest' });
 }
@@ -867,7 +911,11 @@ function openShared() {
   if (l) { openedLink = id; openLesson(l); }
 }
 // ---- continue listening
-const lastHeard = () => { try { return JSON.parse(localStorage.getItem('machon-last')); } catch (e) { return null; } };
+// the last lesson is kept and shown only for whoever is signed in
+const LAST = 'machon-last-signed';
+try { localStorage.removeItem('machon-last'); } catch (e) {}
+function keepLast(l, t) { if (token) try { localStorage.setItem(LAST, JSON.stringify({ id: l.audioId, t })); } catch (e) {} }
+const lastHeard = () => { if (!token) return null; try { return JSON.parse(localStorage.getItem(LAST)); } catch (e) { return null; } };
 function showLast() {
   const title = document.querySelector('.hallTitle');
   if (!title || !lib) return;
@@ -1204,7 +1252,7 @@ function load() {
     const had = shown, same = had && JSON.stringify(l) === JSON.stringify(had);
     shown = l; keep(l);
     if (!had) { cur = l.rootId; update(l); }
-    else if (!same && !token && !$('list').querySelector('.player, iframe')) update(l);   // never cut a playing lesson
+    else if (!same && !token && !$('list').querySelector('.player')) update(l);   // never cut a playing lesson
   }).catch(() => { if (shown) return; say(); $('list').textContent = ''; $('list').append(el('p', 'רשימת השיעורים לא נטענה. בדקו את החיבור לאינטרנט ונסו שוב.'), btn('ניסיון נוסף', load)); });
 }
 load();

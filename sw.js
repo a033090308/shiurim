@@ -1,8 +1,10 @@
-const C='machon-4be9ff7f';
-const SHELL=['./','index.html','manifest.webmanifest'];
+importScripts('adpcm.js');
+const C='machon-27a1pcm1';
+const SHELL=['./','index.html','manifest.webmanifest','adpcm.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('machon-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+const p=/\/pcm\/([\w-]+)(\.wav)?$/.exec(u.pathname);if(p)return e.respondWith(p[2]?ADPCM.respond(p[1],e.request.headers.get('Range')):new Response('ready'));
 const net=fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r});
 e.waitUntil(net.catch(()=>{}));
 const saved=()=>caches.match(e.request,{ignoreSearch:true});
