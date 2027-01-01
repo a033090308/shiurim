@@ -32,7 +32,10 @@
         f.spb = (f.align / f.ch - 4) * 2 + 1;
       } else if (t === 'data') {
         if (!f.ch) return null;
-        f.off = p + 8; f.blocks = Math.floor(Math.min(n || size, size - f.off) / f.align);
+        f.off = p + 8;
+        // the recorder wrote a length that is a little too short: whole blocks up to the end of the file are all sound
+        const left = size - f.off;
+        f.blocks = Math.floor((left % f.align ? Math.min(n || left, left) : left) / f.align);
         f.total = 44 + f.blocks * f.spb * 2;
         return f;
       }

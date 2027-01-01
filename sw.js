@@ -1,5 +1,5 @@
 importScripts('adpcm.js');
-const C='machon-27a1pcm1';
+const C='machon-27a1pcm2';
 const SHELL=['./','index.html','manifest.webmanifest','adpcm.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('machon-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
