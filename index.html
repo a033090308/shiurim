@@ -423,7 +423,7 @@ html,body{height:100%;overflow:hidden}
  </div>
 </div>
 <div id="donate" role="dialog" aria-modal="true" aria-label="תמיכה במייזם">
- <div class="top"><button id="donateClose" class="alt">סגירה</button><a href="https://www.matara.pro/nedarimplus/online/?mosad=7001532&groupe=%D7%9E%D7%A9%D7%A4%D7%97%D7%95%D7%AA%20%D7%AA%D7%95%D7%9E%D7%9B%D7%95%D7%AA" target="_blank" rel="noopener">פתיחה בדף נפרד</a></div>
+ <div class="top"><button id="donateClose" class="alt">סגירה</button><a href="https://www.matara.pro/nedarimplus/online/?mosad=7001532&groupe=%D7%9E%D7%A9%D7%A4%D7%97%D7%95%D7%AA%20%D7%AA%D7%95%D7%9E%D7%9B%D7%95%D7%AA&avour=%D7%A2%D7%91%D7%95%D7%A8%20%D7%9E%D7%9B%D7%95%D7%9F%20%D7%94%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%D7%9D%20%D7%A9%D7%9C%20%D7%94%D7%92%D7%90%D7%95%D7%9F%20%D7%A8%20%D7%9E%D7%99%D7%9B%D7%9C%20%D7%9C%D7%95%D7%A6%D7%A7%D7%99%D7%9F" target="_blank" rel="noopener">פתיחה בדף נפרד</a></div>
  <iframe id="donateFrame" title="דף התרומה" allow="payment"></iframe>
 </div>
 <div id="msg"></div>
@@ -1270,7 +1270,7 @@ const donateBox = document.getElementById('donate');
 const showDonate = on => {
   donateBox.classList.toggle('open', on);
   const f = document.getElementById('donateFrame');
-  if (on && !f.getAttribute('src')) f.src = 'https://www.matara.pro/nedarimplus/online/?mosad=7001532&groupe=%D7%9E%D7%A9%D7%A4%D7%97%D7%95%D7%AA%20%D7%AA%D7%95%D7%9E%D7%9B%D7%95%D7%AA';
+  if (on && !f.getAttribute('src')) f.src = 'https://www.matara.pro/nedarimplus/online/?mosad=7001532&groupe=%D7%9E%D7%A9%D7%A4%D7%97%D7%95%D7%AA%20%D7%AA%D7%95%D7%9E%D7%9B%D7%95%D7%AA&avour=%D7%A2%D7%91%D7%95%D7%A8%20%D7%9E%D7%9B%D7%95%D7%9F%20%D7%94%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%D7%9D%20%D7%A9%D7%9C%20%D7%94%D7%92%D7%90%D7%95%D7%9F%20%D7%A8%20%D7%9E%D7%99%D7%9B%D7%9C%20%D7%9C%D7%95%D7%A6%D7%A7%D7%99%D7%9F';
 };
 document.getElementById('donateBtn').onclick = () => { history.pushState({ donate: 1 }, ''); showDonate(true); };
 document.getElementById('donateClose').onclick = () => history.back();
